@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; }
   else { if(birthEl && !birthEl.value) birthEl.value='1984-04-27'; if(timeEl && !timeEl.value) timeEl.value='00:40'; }
   function hideInputs(){ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none'); if(!document.getElementById('btn-edit')){ let b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='✎ Изменить данные'; b.style.marginBottom='8px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); b.remove(); }; document.getElementById('cal-input-card').prepend(b); } }
-  let currentY=2027, currentM=0; // 0=янв
+  let currentY=2026, currentM=11; // декабрь 2026
   const lat=43.02, lon=44.68, tz=3;
   const activities=['business','finance','health','education','travel','property','general'];
   const labels={business:'Бизнес',finance:'Деньги',health:'Здоровье',education:'Учеба',travel:'Поездки',property:'Недвижка',general:'Общее'};
@@ -89,12 +89,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   btnShow?.addEventListener('click',()=>{
     saveProfile();
     hideInputs();
-    renderGrid(2027,0);
+    renderGrid(2026,11);
   });
   btnPdf?.addEventListener('click',()=>{
     alert('Печать на год — выбери год стрелками и нажми PDF (подключу к calendar-pdf.js)');
   });
-  // сразу показать январь 2027; если данные уже сохранены — скрыть ввод
+  // сразу показать декабрь 2026; если данные уже сохранены — скрыть ввод
   if(saved && saved.birth){ hideInputs(); }
-  renderGrid(2027,0);
+  renderGrid(2026,11);
 });
