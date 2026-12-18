@@ -230,3 +230,4 @@ document.addEventListener('DOMContentLoaded',()=>{
     detail.innerHTML=html;
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
+});
