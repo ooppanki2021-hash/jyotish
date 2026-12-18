@@ -136,6 +136,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     saveProfile();
     hideInputs();
     renderGrid(2026,11);
+    setTimeout(renderPeriods, 100);
   });
   btnPdf?.addEventListener('click',()=>{
     alert('Печать на год — выбери год стрелками и нажми PDF (подключу к calendar-pdf.js)');
@@ -230,4 +231,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     detail.innerHTML=html;
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
+  // клик по вкладке Периоды — тоже подтянуть
+  document.querySelectorAll('[data-tab="periods"]').forEach(t=> t.addEventListener('click', renderPeriods));
+  // если данные уже есть — сразу показать
+  if(saved && saved.birth) setTimeout(renderPeriods, 300);
 });
