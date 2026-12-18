@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderGrid(2026,11);
 
   // ===== Совместимость =====
+  const COMPAT_KEY='pc_compat_v1';
   const btnCompat=document.getElementById('btn-compat');
   const compatOut=document.getElementById('compat-out');
   function parseBirth(dateStr,timeStr){
@@ -153,15 +154,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     const [hh,mm]=(timeStr||'12:00').split(':').map(Number);
     return {y,m,d,hh,mm,tz:3,lat:43.02,lon:44.68};
   }
+  function loadCompat(){ try{ return JSON.parse(localStorage.getItem(COMPAT_KEY)||'null'); }catch(e){return null} }
+  function saveCompat(){ try{ localStorage.setItem(COMPAT_KEY, JSON.stringify({n1:document.getElementById('cp1-name').value, b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, n2:document.getElementById('cp2-name').value, b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value})); }catch(e){} }
+  (function(){ const s=loadCompat(); if(s){ if(s.n1) document.getElementById('cp1-name').value=s.n1; if(s.b1) document.getElementById('cp1-birth').value=s.b1; if(s.t1) document.getElementById('cp1-time').value=s.t1; if(s.n2) document.getElementById('cp2-name').value=s.n2; if(s.b2) document.getElementById('cp2-birth').value=s.b2; if(s.t2) document.getElementById('cp2-time').value=s.t2; }})();
   function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
   btnCompat?.addEventListener('click',()=>{
+    saveCompat();
     const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value);
     const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value);
+    const n1=document.getElementById('cp1-name').value||'Она';
+    const n2=document.getElementById('cp2-name').value||'Он';
     if(!p1||!p2){ compatOut.innerHTML='<span style="color:red">Заполни обе даты</span>'; return; }
     try{
       const c1=Jyotish.computeChart(p1);
       const c2=Jyotish.computeChart(p2);
-      const res=Compat.ashtakoota(c1,c2,'Она','Он');
+      const res=Compat.ashtakoota(c1,c2,n1,n2);
       let html=`<div style="font-weight:700;margin-bottom:8px">Итог: ${res.total.toFixed(1)} / 36 — ${res.verdict}</div>`;
       html+='<div style="display:grid;gap:6px">';
       res.kutas.forEach(k=>{
