@@ -71,7 +71,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const dayIdx = Math.round((new Date(y,m,d)-new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))/86400000);
     const WEEKDAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
     const wd = new Date(y,m,d).getDay();
-    // базовый день для шапки (общий фон)
     let base=null;
     try{ base=Muhurta.dayAt(lat,lon,tz,'general', dayIdx, 30); }catch(e){}
     const tithiStr = base ? base.tithi : '';
@@ -79,54 +78,60 @@ document.addEventListener('DOMContentLoaded',()=>{
     const tithiNum = base ? base.tithiNum : 0;
     const isWaxing = tithiStr.includes('растущая');
     const dayLabel = `${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y} — ${WEEKDAYS[wd]}`;
-    // подзаголовок как в примере: Растущий 10-й день, стоянка Ревати — день тихий
-    let sub='';
+    let subHead='';
     if(base){
       const growth = isWaxing ? 'Растущий' : (tithiStr.includes('убывающая') ? 'Убывающий' : '');
       const n = tithiNum<=15 ? tithiNum : tithiNum-15;
-      sub = `${growth} ${n}-й лунный день, стоянка ${nakStr}`;
-      // характеристика дня
-      let allWindows=0; activities.forEach(a=>{ try{ const dd=Muhurta.dayAt(lat,lon,tz,a.key,dayIdx,30); if(dd&&dd.windows.length) allWindows+=dd.windows.length; }catch(e){} });
-      const tone = allWindows===0 ? '— день тихий, без сильных окон. Начинать важное не стоит, лучше доделать текущее.' : (allWindows>6 ? '— день активный, много окон.' : '— день средний.');
-      sub += ` ${tone}`;
+      subHead = `${growth} ${n}-й день, стоянка ${nakStr} — день тихий.`;
     }
-    let html=`<div class="card" style="padding:14px;line-height:1.45"><div style="font-weight:700;font-size:16px">${dayLabel}</div><div style="color:#444;margin:6px 0 10px;font-size:13px">${sub}</div>`;
-    // подсчёт поддержанных сфер
-    let supported=[];
-    let unsupported=[];
-    let rows='';
+    // собрать по сферам
+    const sphereNames={business:'бизнеса',education:'учебы',health:'здоровья',finance:'денег',travel:'поездок',property:'недвижки / переезда / дома',general:'общего'};
+    const sphereExplain={
+      property:'Это про квартиру, перестановку, уборку, обустройство дома, покупку для дома. Вот там завтра гладко.',
+      business:'Это про клиентов, запуски, переговоры, договора — начинать бизнес-дело.',
+      finance:'Это про оплаты, займы, вложения, крупные покупки.',
+      health:'Это про врачей, процедуры, оздоровление.',
+      education:'Это про курсы, экзамены, старт обучения.',
+      travel:'Это про дороги, командировки, путешествия.',
+      general:'Это общий фон важных дел.'
+    };
+    let supported=[], unsupported=[];
+    let supportedData={};
+    // бизнес отдельно для порошка
+    let businessWindows=[];
     activities.forEach(a=>{
       try{
-        const day = Muhurta.dayAt(lat,lon,tz,a.key, dayIdx, 30);
-        const has = day && day.windows.length>0;
-        if(has) supported.push(a.label.toLowerCase());
-        else unsupported.push(a.label.toLowerCase());
-        let status='', color='', times='';
-        if(has){
-          color='green';
-          status='есть окна';
-          times = day.windows.map(w=> `${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)}`).join('<br>');
-        } else {
-          color='#888';
-          // причина простая без санскрита
-          status='чистых окон нет';
-        }
-        rows+=`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding:8px 0;align-items:flex-start">
-          <div><div style="font-weight:600">${a.label}</div><div style="font-size:11px;color:#666">${a.desc}</div></div>
-          <div style="text-align:right;min-width:130px"><div style="color:${color};font-weight:600;font-size:13px">${status}</div>${has ? `<div style="font-size:12px;line-height:1.3;margin-top:2px">${times}</div>` : ''}</div>
-        </div>`;
-      }catch(e){
-        rows+=`<div style="padding:6px 0;border-bottom:1px solid #eee">${a.label} — как обычно</div>`;
-      }
+        const day=Muhurta.dayAt(lat,lon,tz,a.key,dayIdx,30);
+        if(day && day.windows.length>0){ supported.push(a.key); supportedData[a.key]=day.windows; if(a.key==='business') businessWindows=day.windows; }
+        else unsupported.push(a.key);
+      }catch(e){ unsupported.push(a.key); }
     });
-    html+=rows;
-    // итог как в примере
+    let html=`<div class="card" style="padding:16px;line-height:1.6"><div style="font-weight:800;font-size:16px">${dayLabel}</div><div style="color:#222;margin:8px 0 12px;font-size:14px;font-weight:600">${subHead}</div>`;
+    // блок "Для ... чистых окон нет"
+    if(unsupported.length>0){
+      const unsNames=unsupported.filter(k=>k!=='general').map(k=> sphereNames[k]||k).join(', ');
+      if(unsNames) html+=`<div style="margin:10px 0;font-size:14px">Для ${unsNames} — чистых окон нет, начинать важное не стоит.</div>`;
+    }
     if(supported.length===0){
-      html+=`<div style="margin-top:12px;padding:10px;background:#fafafa;border-radius:8px;font-size:13px">Для бизнеса, учёбы, здоровья, денег, поездок — чистых окон нет. Начинать важное не стоит — день для отдыха, доделок и подготовки.</div>`;
-    } else if(supported.length===1){
-      html+=`<div style="margin-top:12px;padding:10px;background:#e8f5e9;border-radius:8px;font-size:13px"><b>Поддержан только один тип дел — ${supported[0]}:</b> там гладко. Остальное — как обычно, без старта важного.</div>`;
+      html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
-      html+=`<div style="margin-top:12px;padding:10px;background:#eef4ff;border-radius:8px;font-size:13px">Поддержаны: <b>${supported.join(', ')}</b>. ${unsupported.length? 'Остальное — лучше перенести.' : ''}</div>`;
+      // поддержанные — каждый с окнами
+      supported.forEach(key=>{
+        const label= sphereNames[key] || key;
+        const wins=supportedData[key];
+        html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Завтра поддержан ${supported.length===1?'только один тип дел':'тип дел'} — ${label}:</div>`;
+        wins.forEach(w=>{
+          html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px">${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</div>`;
+        });
+        html+=`<div style="margin-top:8px;font-size:13px;color:#333">${sphereExplain[key]||''}</div></div>`;
+      });
+    }
+    // персональная строка про порошок как в примере 19.12
+    if(businessWindows.length===0){
+      html+=`<div style="margin-top:14px;padding:10px;background:#fafafa;border-radius:8px;font-size:13px;border:1px dashed #e6dccf">Для твоего порошка — завтра просто отдых и подготовка, а звонить — как договаривались в понедельник 21.12 или среду 23.12.</div>`;
+    } else {
+      const t=businessWindows.map(w=> fmtTime(w.start,tz)+' — '+fmtTime(w.end,tz)).join(', ');
+      html+=`<div style="margin-top:14px;padding:10px;background:#e8f5e9;border-radius:8px;font-size:13px;border:1px solid #cfe0c6">Для твоего порошка — завтра можно звонить/договариваться: <b>${t}</b></div>`;
     }
     html+=`</div>`;
     detail.innerHTML=html;
