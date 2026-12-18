@@ -21,38 +21,47 @@ document.addEventListener('DOMContentLoaded',()=>{
   function hideInputs(){ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none'); if(!document.getElementById('btn-edit')){ let b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='✎ Изменить данные'; b.style.marginBottom='8px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); b.remove(); }; document.getElementById('cal-input-card').prepend(b); } }
   let currentY=2026, currentM=11; // декабрь 2026
   const lat=43.02, lon=44.68, tz=3;
-  const activities=['business','finance','health','education','travel','property','general'];
-  const labels={business:'Бизнес',finance:'Деньги',health:'Здоровье',education:'Учеба',travel:'Поездки',property:'Недвижка',general:'Общее'};
+  const activities=[
+    {key:'business', label:'Бизнес', desc:'своё дело, клиенты, запуск, переговоры, договора'},
+    {key:'finance', label:'Деньги', desc:'оплаты, займы, вложения, покупки дорогие'},
+    {key:'health', label:'Здоровье', desc:'врачи, процедуры, оздоровление'},
+    {key:'education', label:'Учёба', desc:'курсы, экзамены, старт обучения'},
+    {key:'travel', label:'Поездки', desc:'дорога, путешествия, командировки'},
+    {key:'property', label:'Недвижка / дом', desc:'квартира, переезд, уборка, обустройство, покупка для дома'},
+    {key:'general', label:'Важное общее', desc:'если сомневаетесь — общий фон дня'}
+  ];
   function monthDays(y,m){ return new Date(y, m+1, 0).getDate(); }
-  function firstWeekday(y,m){ // 0=пн 6=вс
-    let d=new Date(y,m,1).getDay(); // 0=вс
-    return d===0?6:d-1;
+  function firstWeekday(y,m){ let d=new Date(y,m,1).getDay(); return d===0?6:d-1; }
+  function fmtTime(ms, tz){
+    const d=new Date(ms+tz*3600000);
+    return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');
   }
   function renderGrid(y,m){
     currentY=y; currentM=m;
     const days=monthDays(y,m);
     const start=firstWeekday(y,m);
     const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const WEEKDAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+    const weekdayOf1 = firstWeekday(y,m);
     let html='<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><button class="btn small" id="prevM">◀</button><b>'+MONTHS[m]+' '+y+'</b><button class="btn small" id="nextM">▶</button></div>';
-    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>';
+    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;font-weight:600;color:#555"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>';
+    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:4px">';
     for(let i=0;i<start;i++) html+='<div></div>';
     for(let d=1;d<=days;d++){
-      // оценка дня по общей системе
-      let score=0, cls='';
+      let cls='#fff', border='#ddd';
       try{
-        const day = Muhurta.dayAt(lat,lon,tz,'general', Math.round((new Date(y,m,d)-new Date())/86400000), 30);
-        if(day && day.windows.length) cls='good';
+        const off=Math.round((new Date(y,m,d)-new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))/86400000);
+        const gen = Muhurta.dayAt(lat,lon,tz,'general', off, 30);
+        if(gen && gen.windows.length>2) cls='#e8f5e9';
+        else if(gen && gen.windows.length===0) cls='#fafafa';
       }catch(e){}
-      html+=`<div data-day="${d}" style="border:1px solid #ddd;border-radius:6px;padding:8px 4px;cursor:pointer;background:${cls==='good'?'#e8f5e9':'#fff'}">${d}</div>`;
+      html+=`<div data-day="${d}" style="border:1px solid ${border};border-radius:8px;padding:10px 2px;cursor:pointer;background:${cls};min-height:38px;display:flex;align-items:center;justify-content:center;font-weight:600">${d}</div>`;
     }
-    html+='</div><div id="day-detail" style="margin-top:12px"></div>';
-    html+='<div style="margin-top:10px;display:flex;gap:8px"><button class="btn small" id="goPrevYear">-год</button><button class="btn small" id="goNextYear">+год</button><span class="muted">50 лет вперед — листай годами</span></div>';
+    html+='</div><div id="day-detail" style="margin-top:14px"></div>';
+    html+='<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn small" id="goPrevYear">-год</button><button class="btn small" id="goNextYear">+год</button><span class="muted">листай — 50 лет вперёд</span></div>';
     out.innerHTML=html;
     out.querySelectorAll('[data-day]').forEach(el=>{
-      el.addEventListener('click',()=>{
-        const d=parseInt(el.dataset.day,10);
-        showDay(y,m,d);
-      });
+      el.addEventListener('click',()=> showDay(y,m,parseInt(el.dataset.day,10)));
     });
     document.getElementById('prevM').onclick=()=>renderGrid(m===0? (y-1):y, m===0?11:m-1);
     document.getElementById('nextM').onclick=()=>renderGrid(m===11? (y+1):y, m===11?0:m+1);
@@ -61,30 +70,69 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function showDay(y,m,d){
     const detail=document.getElementById('day-detail');
-    const lat2=43.02, lon2=44.68, tz2=3;
-    let html='<div class="card" style="padding:10px"><b>'+String(d).padStart(2,'0')+'.'+String(m+1).padStart(2,'0')+'.'+y+'</b><div style="margin-top:8px">';
-    // для каждой сферы показать можно/нельзя
     const dayIdx = Math.round((new Date(y,m,d)-new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))/86400000);
-    activities.forEach(key=>{
+    const WEEKDAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+    const wd = new Date(y,m,d).getDay();
+    // базовый день для шапки (общий фон)
+    let base=null;
+    try{ base=Muhurta.dayAt(lat,lon,tz,'general', dayIdx, 30); }catch(e){}
+    const tithiStr = base ? base.tithi : '';
+    const nakStr = base ? base.nakshatra : '';
+    const tithiNum = base ? base.tithiNum : 0;
+    const isWaxing = tithiStr.includes('растущая');
+    const dayLabel = `${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y} — ${WEEKDAYS[wd]}`;
+    // подзаголовок как в примере: Растущий 10-й день, стоянка Ревати — день тихий
+    let sub='';
+    if(base){
+      const growth = isWaxing ? 'Растущий' : (tithiStr.includes('убывающая') ? 'Убывающий' : '');
+      const n = tithiNum<=15 ? tithiNum : tithiNum-15;
+      sub = `${growth} ${n}-й лунный день, стоянка ${nakStr}`;
+      // характеристика дня
+      let allWindows=0; activities.forEach(a=>{ try{ const dd=Muhurta.dayAt(lat,lon,tz,a.key,dayIdx,30); if(dd&&dd.windows.length) allWindows+=dd.windows.length; }catch(e){} });
+      const tone = allWindows===0 ? '— день тихий, без сильных окон. Начинать важное не стоит, лучше доделать текущее.' : (allWindows>6 ? '— день активный, много окон.' : '— день средний.');
+      sub += ` ${tone}`;
+    }
+    let html=`<div class="card" style="padding:14px;line-height:1.45"><div style="font-weight:700;font-size:16px">${dayLabel}</div><div style="color:#444;margin:6px 0 10px;font-size:13px">${sub}</div>`;
+    // подсчёт поддержанных сфер
+    let supported=[];
+    let unsupported=[];
+    let rows='';
+    activities.forEach(a=>{
       try{
-        const day = Muhurta.dayAt(lat2,lon2,tz2,key, dayIdx, 30);
-        const hasGood = day.windows.length>0;
-        const color = hasGood ? 'green' : (key==='business'||key==='finance'?'#b00':'#666');
-        const text = hasGood ? 'можно' : (day.tithiNum===9||day.tithiNum===4 ? 'нельзя' : 'как обычно');
-        const w = hasGood ? day.windows[0] : null;
-        let timeStr='';
-        if(w){
-          const s=new Date(w.start+tz2*3600000), e=new Date(w.end+tz2*3600000);
-          const fmt=(x)=>String(x.getUTCHours()).padStart(2,'0')+':'+String(x.getUTCMinutes()).padStart(2,'0');
-          timeStr=' '+fmt(s)+'-'+fmt(e);
+        const day = Muhurta.dayAt(lat,lon,tz,a.key, dayIdx, 30);
+        const has = day && day.windows.length>0;
+        if(has) supported.push(a.label.toLowerCase());
+        else unsupported.push(a.label.toLowerCase());
+        let status='', color='', times='';
+        if(has){
+          color='green';
+          status='есть окна';
+          times = day.windows.map(w=> `${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)}`).join('<br>');
+        } else {
+          color='#888';
+          // причина простая без санскрита
+          status='чистых окон нет';
         }
-        html+=`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:4px 0"><span>${labels[key]}</span><span style="color:${color}">${text}${timeStr}</span></div>`;
+        rows+=`<div style="display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding:8px 0;align-items:flex-start">
+          <div><div style="font-weight:600">${a.label}</div><div style="font-size:11px;color:#666">${a.desc}</div></div>
+          <div style="text-align:right;min-width:130px"><div style="color:${color};font-weight:600;font-size:13px">${status}</div>${has ? `<div style="font-size:12px;line-height:1.3;margin-top:2px">${times}</div>` : ''}</div>
+        </div>`;
       }catch(e){
-        html+=`<div>${labels[key]} — как обычно</div>`;
+        rows+=`<div style="padding:6px 0;border-bottom:1px solid #eee">${a.label} — как обычно</div>`;
       }
     });
-    html+='</div><small class="muted">Нажми на другой день — обновится. Każdy dzień — что благоприятно, что не надо по всем сферам.</small></div>';
+    html+=rows;
+    // итог как в примере
+    if(supported.length===0){
+      html+=`<div style="margin-top:12px;padding:10px;background:#fafafa;border-radius:8px;font-size:13px">Для бизнеса, учёбы, здоровья, денег, поездок — чистых окон нет. Начинать важное не стоит — день для отдыха, доделок и подготовки.</div>`;
+    } else if(supported.length===1){
+      html+=`<div style="margin-top:12px;padding:10px;background:#e8f5e9;border-radius:8px;font-size:13px"><b>Поддержан только один тип дел — ${supported[0]}:</b> там гладко. Остальное — как обычно, без старта важного.</div>`;
+    } else {
+      html+=`<div style="margin-top:12px;padding:10px;background:#eef4ff;border-radius:8px;font-size:13px">Поддержаны: <b>${supported.join(', ')}</b>. ${unsupported.length? 'Остальное — лучше перенести.' : ''}</div>`;
+    }
+    html+=`</div>`;
     detail.innerHTML=html;
+    detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
   btnShow?.addEventListener('click',()=>{
     saveProfile();
@@ -94,7 +142,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   btnPdf?.addEventListener('click',()=>{
     alert('Печать на год — выбери год стрелками и нажми PDF (подключу к calendar-pdf.js)');
   });
-  // сразу показать декабрь 2026; если данные уже сохранены — скрыть ввод
   if(saved && saved.birth){ hideInputs(); }
   renderGrid(2026,11);
 });
