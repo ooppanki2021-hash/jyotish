@@ -175,56 +175,58 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   // ===== Периоды =====
   const BABUSHKA={
-    'Кету':'<b>Кету — как осень, когда собирают урожай и отпускают.</b> Представь: ты долго что-то несла в руках — работу, обиды, лишние вещи. Кету говорит: «положь, доченька, отдохни». 7 лет он тихо забирает лишнее: может уйти работа, которая выжала, или люди, которые тянули назад. Не пугайся — это чистка, как генеральная уборка перед зимой. Душа хочет тишины, молитвы, природы, а не гонки. Делай: расхламляй дом, прощай, ходи в баню, молись, помогай просто так. Не делай: не цепляйся за старое, не бери кредитов «чтоб удержать», не требуй от себя подвигов. Пройдёт — останется лёгкость.',
-    'Венера':'<b>Венера — как весна в душе, хочется любить и наряжаться.</b> 20 лет она красит жизнь: тянет к любви, детям, красоте, деньгам, творчеству. Будто открыла шкатулку с бусами — всё блестит. Хорошее время выйти замуж, родить, открыть своё маленькое дело про красоту/вкус/уют, обустроить дом. Но Венера любит меру: если только брать — «дай, дай» — будут долги и разочарования. Делай: люби по-настоящему, учись вкусу, создавай уют, договаривайся мягко. Не делай: не покупай любовь за деньги, не изменяй из скуки.',
-    'Солнце':'<b>Солнце — как полдень: ярко, видно тебя.</b> 6 лет тебя ставят на сцену — просят быть главной, отвечать. Это про папу, начальника, государство, твоё имя. Хочется уважения, должности, «я сама». Если внутри стержня нет — будет жёстко: давят сверху. Если есть — дают корону. Представь, что ты хозяйка дома, где все смотрят на тебя. Делай: бери ответственность, говори прямо, береги здоровье спины и сердца, уважай отца/старших. Не делай: не гордись попусту, не жги себя работой без отдыха.',
-    'Луна':'<b>Луна — как река дома: то тихая, то волнуется.</b> 10 лет душа становится тонкая, как у ребёнка. Хочется домой, к маме, к своим, к воде, к покою. Настроение скачет — сегодня смеёшься, завтра плачешь. Это нормально: Луна учит чувствовать, а не только делать. Хорошо для семьи, детей, переезда к уюту, психологии, творчества. Делай: обустраивай гнёздышко, спи, пей воду, говори с мамой, слушай интуицию. Не делай: не принимай решения на эмоциях, не обижайся молча — говори.',
-    'Марс':'<b>Марс — как печка: жарко, надо действовать.</b> 7 лет жизнь требует: встань и сделай! Появляется сила, злость, смелость. Хочется спорить, строить, резать, побеждать. Будто дали топор — можно дров наколоть, а можно палец отрубить. Хорошо для спорта, ремонта, бизнеса, где нужен напор. Делай: иди в зал, делай ремонт, защищай своё, учись говорить «нет». Не делай: не лезь в драку, не гони на дороге, не режь с плеча в отношениях — сначала посчитай до десяти.',
-    'Раху':'<b>Раху — как чужой город: всё непривычно, но манит.</b> 18 лет тебя выбрасывает из привычного: новые люди, страны, интернет, необычная работа. Будто сказали: «иди туда, где страшно, но интересно». Раху даёт большой рост, но и туман: хочется всё и сразу, кажется — вот-вот схвачу счастье за хвост. Может унести в иллюзии, кредиты, зависимости. Делай: учись новому, иди в чужое смело, но держи землю под ногами — пиши планы, считай деньги, не верь сладким обещаниям. Не делай: не обманывай и не давай себя обманывать.',
-    'Юпитер':'<b>Юпитер — как добрый дедушка, который гладит по голове и дарит подарки.</b> 16 лет — самые тёплые. Он про детей, учеников, удачу, деньги, которые приходят через знания и доброту. Будто открылась дверь в библиотеку и в храм одновременно: учись — и тебе дадут. Хорошо рожать, учить, учиться, покупать большее жильё, начинать своё дело по совести. Делай: учись, учи других, помогай, расширяй дом и кругозор. Не делай: не ленись «на авось», не берись учить, пока сама не поняла.',
-    'Сатурн':'<b>Сатурн — как строгий, но честный начальник.</b> 19 лет он спрашивает: «а фундамент крепкий?» Может стать тяжело: работа, долги, здоровье, одиночество будто проверяют. Но это не наказание — это закалка, как мороз для яблони. Кто честно трудится, тому Сатурн в конце даёт своё — дом, статус, уважение, которое не отнять. Делай: работай каждый день по чуть-чуть, плати долги, береги кости и зубы, держи слово. Не делай: не хитри, не жалуйся, не бросай на полпути — он любит тех, кто доделывает.',
-    'Меркурий':'<b>Меркурий — как базар и школа в одном: шумно, весело, надо говорить и считать.</b> 17 лет жизнь крутится вокруг слов, бумаг, дорог, торговли, учёбы. Будто дали телефон, который не умолкает: звонки, идеи, поездки. Хорошо для торговли, блога, курсов, документов, переездов. Голова работает быстро — можно много заработать умом. Делай: пиши, говори, учи языки, считай деньги, заводи знакомства. Не делай: не ври по мелочи, не подписывай не читая, не болтай лишнего — слово в этот период весит.'
+    'Кету':`<b>Кету — уборка после большого праздника.</b> 7 лет жизнь будто говорит: «Хватит нести лишнее, доченька». Уходят люди, работы, вещи, которые держала из страха. Это не потеря — это руки освобождают. Душа хочет тишины: природа, баня, молитва, простая помощь. <br><br><b>Что даёт:</b> прозрения, освобождение от зависимостей, интерес к духовному, умение жить без показухи.<br><b>Трудно:</b> чувство одиночества, апатия, «ничего не хочу», сны яркие.<br><b>Делай:</b> расхламляй дом (по шкафу в неделю), прощай обиды письмом и сжигай, ходи пешком, помогай без денег (руками, временем), береги сон.<br><b>Не делай:</b> не держи мёртвое — работу/отношения из жалости, не бери кредитов чтобы «спасти», не требуй от себя героизма. К концу периода станешь легче, будто скинула 10 кг с души.`,
+    'Венера':`<b>Венера — весна в доме, хочется любить и украшать.</b> 20 лет тянет к красоте, уюту, детям, деньгам через вкус. Будто открыли сундук с тканями и украшениями — всё хочется потрогать. Отлично для замужества, рождения, своего дела про красоту/еду/одежду/дизайн, покупки дома.<br><br><b>Что даёт:</b> любовь, деньги через людей, популярность, творчество.<br><b>Трудно:</b> лень, лишние траты, ревность, «люблю — страдаю».<br><b>Делай:</b> учись договариваться мягко, создавай уют (цветы, скатерть, запах), вкладывай в качество, а не количество, береги отношения ритуалами (ужин вместе без телефонов).<br><b>Не делай:</b> не покупай любовь подарками, не изменяй от скуки, не живи в долг ради красоты.`,
+    'Солнце':`<b>Солнце — полдень, ты на сцене.</b> 6 лет спрашивают: «Кто ты? За что отвечаешь?» Подсвечивают папу, начальника, государство, твоё имя. Хочется уважения, должности, своего имени. Если внутри стержень есть — дают повышение, если нет — давят.<br><br><b>Что даёт:</b> статус, уверенность, возможность руководить, поддержку отца/наставника.<br><b>Трудно:</b> гордыня, конфликты с властью, давление на сердце и спину.<br><b>Делай:</b> бери ответственность за один кусок и делай идеально, говори прямо, уважай старших, укрепляй спину, бывай на солнце утром.<br><b>Не делай:</b> не хвастайся, не унижай младших, не сгорай — отдых обязателен.`,
+    'Луна':`<b>Луна — река, то тихая, то с волнами.</b> 10 лет душа тонкая, как у ребёнка. Хочется домой, к маме, к своим, к воде. Настроение скачет — нормально, ты учишься чувствовать.<br><br><b>Что даёт:</b> семья, дети, интуиция, психология, переезд к уюту, забота о других.<br><b>Трудно:</b> обиды, тревожность, отёки, бессонница.<br><b>Делай:</b> обустрой гнёздышко (подушки, свет тёплый), режим сна, вода, разговоры по душам, дневник чувств.<br><b>Не делай:</b> не решай важное на эмоциях — отложи на утро, не копи обиды — сразу говори «мне больно, когда...».`,
+    'Марс':`<b>Марс — печка, надо кидать дрова и не обжечься.</b> 7 лет требуют действия: спорт, стройка, бизнес, защита. Дают топор — можно дров наколоть, а можно палец отрубить.<br><br><b>Что даёт:</b> силу, смелость, победы в конкуренции, хорошую физику.<br><b>Трудно:</b> агрессия, травмы, ссоры, спешка.<br><b>Делай:</b> зал 3 раза в неделю, ремонт, учись говорить «нет» и «мне нужно», защищай своё спокойно.<br><b>Не делай:</b> не дерись, не гони, не режь с плеча — считай до 10, пиши план на бумаге.`,
+    'Раху':`<b>Раху — чужой город, страшно и манит.</b> 18 лет выбрасывает из привычного: интернет, заграница, необычные люди и работы. Даёт большой рост, но и туман — хочется всё сразу.<br><br><b>Что даёт:</b> прорыв, популярность, деньги через необычное, смелость.<br><b>Трудно:</b> иллюзии, обманы, зависимости, кредиты.<br><b>Делай:</b> учись новому каждый месяц, иди в чужое с планом, считай деньги, проверяй договоры, держи одного честного советчика.<br><b>Не делай:</b> не обманывай и не давай себя обмануть, не верь «быстрым деньгам».`,
+    'Юпитер':`<b>Юпитер — добрый дедушка с подарками.</b> 16 самых тёплых лет. Несёт детей, учеников, удачу через знания и доброту. Дверь в библиотеку и храм открыта — учись и дадут.<br><br><b>Что даёт:</b> дети, учёба, расширение дома, уважение, деньги через совесть.<br><b>Трудно:</b> лень, лишний вес, «я всё знаю».<br><b>Делай:</b> учись и сразу применяй, учи других, расширяй жильё/кругозор, помогай.<br><b>Не делай:</b> не поучай свысока, не берись учить, пока сама не сделала.`,
+    'Сатурн':`<b>Сатурн — строгий мастер, который любит тех, кто доделывает.</b> 19 лет спрашивает: «Фундамент крепкий?» Может быть тяжело: работа, долги, здоровье, одиночество. Это закалка, как мороз для яблони.<br><br><b>Что даёт в итоге:</b> свой дом, статус, уважение, которое не отнять, дисциплину.<br><b>Трудно:</b> задержки, усталость, проверка на честность.<br><b>Делай:</b> план на день и делай по шагам, плати долги, береги зубы/кости/спину, держи слово.<br><b>Не делай:</b> не хитри, не ной, не бросай на полпути. Кто доделал — тому Сатурн дарит своё навсегда.`,
+    'Меркурий':`<b>Меркурий — базар и школа одновременно.</b> 17 лет крутятся слова, бумаги, дороги, торговля, учёба. Телефон не умолкает — идеи, звонки, поездки.<br><br><b>Что даёт:</b> деньги умом, знакомства, документы, переезды, блог/торговля.<br><b>Трудно:</b> суета, обман по мелочи, нервы.<br><b>Делай:</b> пиши, считай, учи языки, заводи полезные знакомства, проверяй бумаги лупой.<br><b>Не делай:</b> не ври, не подписывай не читая, не болтай лишнего — слово весит.`
   };
   function babushkaPlanet(p){ return BABUSHKA[p]||''; }
   const periodsOut=document.getElementById('periods-out');
+  let currentChart=null, currentMahaList=[];
+  function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
   function renderPeriods(){
     const p=parseBirth(birthEl.value, timeEl.value);
     if(!p||!p.y){ periodsOut.innerHTML='Введи дату в календаре'; return; }
     try{
       const chart=Jyotish.computeChart(p);
-      const maha=chart.mahadasha;
+      currentChart=chart; currentMahaList=chart.mahadasha;
       const curM=chart.currentMaha, curA=chart.currentAntar;
-      let html=`<div style="background:#fffdf9;border:1px solid #e6dccf;border-radius:12px;padding:14px"><div style="font-size:15px">Сейчас у тебя идёт <b>${curM.planet} — ${fmtDate(curM.start)} → ${fmtDate(curM.end)}</b>, внутри него <b>${curA.planet} — ${fmtDate(curA.start)} → ${fmtDate(curA.end)}</b></div>`;
-      html+=`<div style="margin-top:10px;padding:10px;background:#f3ede6;border-radius:8px;font-size:14px;line-height:1.5">${babushkaPlanet(curM.planet)}</div>`;
-      html+=`<div style="margin-top:8px;padding:10px;background:#eef4ff;border-radius:8px;font-size:14px;line-height:1.5"><b>Подпериод ${curA.planet} внутри ${curM.planet}:</b><br>${babushkaPlanet(curA.planet)}<br><div style="margin-top:6px;font-size:12px;color:#666">Складывай: большая тема — ${curM.planet}, а дела этих месяцев красит ${curA.planet}. До ${fmtDate(curA.end)} живи в этой краске.</div></div>`;
-      html+=`</div>`;
-      html+='<div style="margin-top:12px"><b>Все большие периоды твоей жизни:</b><div style="display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:12px;margin-top:6px">';
-      html+='<div style="font-weight:600">Планета</div><div style="font-weight:600">Начало</div><div style="font-weight:600">Конец</div>';
-      maha.forEach(md=>{
-        const bold=md.planet===curM.planet?'font-weight:700;background:#e8f5e9':''; 
-        html+=`<div style="${bold}">${md.planet}</div><div>${fmtDate(md.start)}</div><div>${fmtDate(md.end)}</div>`;
+      let html=`<div style="background:#fffdf9;border:1px solid #e6dccf;border-radius:12px;padding:14px"><div style="font-size:15px">Сейчас: <b>${curM.planet}</b> ${fmtDate(curM.start)} → ${fmtDate(curM.end)}, подпериод <b>${curA.planet}</b> ${fmtDate(curA.start)} → ${fmtDate(curA.end)}</div>`;
+      html+=`<div style="margin-top:10px;padding:12px;background:#f3ede6;border-radius:10px;font-size:14px;line-height:1.6"><b>Большой период ${curM.planet} — простым языком:</b><div style="margin-top:6px">${babushkaPlanet(curM.planet)}</div></div>`;
+      html+=`<div style="margin-top:8px;padding:12px;background:#eef4ff;border-radius:10px;font-size:14px;line-height:1.6"><b>Подпериод ${curA.planet} внутри ${curM.planet}:</b><div style="margin-top:6px">${babushkaPlanet(curA.planet)}</div><div style="margin-top:8px;font-size:12px;color:#666;background:#fff;padding:8px;border-radius:6px">Складывай: фон — ${curM.planet}, краски этих месяцев даёт ${curA.planet}. До ${fmtDate(curA.end)} живи в этой двойной краске: большая тема никуда не ушла, просто сейчас её видно через ${curA.planet}.</div></div></div>`;
+      html+='<div style="margin-top:14px"><b>Нажми на любой большой период — внизу откроются его подпериоды:</b><div style="display:grid;gap:6px;margin-top:8px">';
+      currentMahaList.forEach(md=>{
+        const isCur=md.planet===curM.planet;
+        html+=`<div class="maha-row" data-planet="${md.planet}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid ${isCur?'#b98a3a':'#e6dccf'};background:${isCur?'#fef9e7':'#fff'};border-radius:10px;cursor:pointer"><span><b>${md.planet}</b> ${isCur?'<span style="color:#b98a3a">← ты здесь</span>':''}<br><small style="color:#666">${fmtDate(md.start)} → ${fmtDate(md.end)} (${md.years.toFixed(1)} года)</small></span><span style="color:#b98a3a">▸</span></div>`;
       });
-      html+='</div></div>';
-      const antar=Jyotish.antardasha(maha, curM);
-      html+='<div style="margin-top:12px"><b>Подпериоды текущего — '+curM.planet+':</b><div style="display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:12px;margin-top:6px">';
-      html+='<div style="font-weight:600">Антара</div><div style="font-weight:600">Начало</div><div style="font-weight:600">Конец</div>';
-      antar.forEach(ad=>{
-        const bold=ad.planet===curA.planet?'font-weight:700;background:#eef4ff':''; 
-        html+=`<div style="${bold}">${ad.planet}</div><div>${fmtDate(ad.start)}</div><div>${fmtDate(ad.end)}</div>`;
-      });
-      html+='</div></div>';
-      // кнопка раскрыть пояснение по любой планете
-      html+='<div style="margin-top:14px"><b>Хочешь понять любой период по-человечески — нажми:</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">';
-      Object.keys(BABUSHKA).forEach(pl=>{
-        html+=`<button class="btn small" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">${pl}</button><div style="display:none;width:100%;padding:8px;background:#fff;border:1px solid #e6dccf;border-radius:8px;font-size:13px;line-height:1.5;margin-bottom:6px">${babushkaPlanet(pl)}</div>`;
-      });
-      html+='</div></div>';
+      html+='</div><div id="maha-detail" style="margin-top:12px"></div></div>';
       periodsOut.innerHTML=html;
+      periodsOut.querySelectorAll('.maha-row').forEach(el=>{
+        el.addEventListener('click',()=> openMaha(el.dataset.planet));
+      });
+      // сразу открыть текущий
+      setTimeout(()=> openMaha(curM.planet), 0);
     }catch(e){ periodsOut.innerHTML='Ошибка: '+e.message; }
   }
-  // обновлять периоды при показе вкладки и при изменении даты
-  document.querySelectorAll('[data-tab="periods"]').forEach(t=> t.addEventListener('click', renderPeriods));
-  btnShow?.addEventListener('click', renderPeriods);
-  // сразу если есть сохранённая дата
-  if(saved && saved.birth) renderPeriods();
-});
+  function openMaha(planet){
+    const detail=document.getElementById('maha-detail');
+    if(!detail||!currentChart) return;
+    const md=currentMahaList.find(x=>x.planet===planet);
+    if(!md) return;
+    const antar=Jyotish.antardasha(currentMahaList, md);
+    const curA=currentChart.currentAntar;
+    let html=`<div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px"><div style="font-weight:700;font-size:15px">${planet} — ${fmtDate(md.start)} → ${fmtDate(md.end)}</div><div style="margin-top:8px;padding:10px;background:#fffdf9;border:1px solid #e6dccf;border-radius:8px;font-size:14px;line-height:1.6">${babushkaPlanet(planet)}</div>`;
+    html+='<div style="margin-top:10px"><b>Подпериоды внутри '+planet+':</b><div style="display:grid;gap:6px;margin-top:8px">';
+    antar.forEach(ad=>{
+      const isCur=ad.planet===curA.planet && md.planet===currentChart.currentMaha.planet;
+      html+=`<div style="padding:8px 10px;border:1px solid ${isCur?'#6d7fb0':'#e6dccf'};background:${isCur?'#eef4ff':'#fff'};border-radius:8px;display:flex;justify-content:space-between;align-items:center"><span><b>${ad.planet}</b> <small style="color:#666">${fmtDate(ad.start)} → ${fmtDate(ad.end)}</small>${isCur?' <span style="color:#6d7fb0">← сейчас</span>':''}</span><button class="btn small" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'" style="margin-left:8px">что это?</button><div style="display:none;margin-top:8px;width:100%;font-size:13px;line-height:1.5;background:#fffdf9;padding:8px;border-radius:6px">${babushkaPlanet(ad.planet)}<br><small style="color:#666">Внутри ${planet} — дела ${ad.planet}. Складывай две краски.</small></div></div>`;
+    });
+    html+='</div></div></div>';
+    detail.innerHTML=html;
+    detail.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
