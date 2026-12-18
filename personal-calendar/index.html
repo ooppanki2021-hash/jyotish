@@ -11,6 +11,7 @@
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="calendar">🗓️ Календарь</button>
     <button class="tab" data-tab="compat">💞 Совместимость</button>
+    <button class="tab" data-tab="periods">⏳ Периоды</button>
   </nav>
 </header>
 <main>
@@ -26,12 +27,29 @@
     </div>
   </section>
   <section class="panel" id="tab-compat">
-    <div class="card"><h2>Совместимость</h2><p class="muted">Введите две даты — как в основном приложении.</p><div id="compat-out">Скопирую логику из Джйотиш 2 в следующем шаге.</div></div>
+    <div class="card">
+      <h2>Совместимость</h2>
+      <p class="muted">Введите две даты рождения — как в основном приложении.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>Она — дата <input type="date" id="cp1-birth" value="1984-04-27"></label><label>Время <input type="time" id="cp1-time" value="00:40"></label></div>
+        <div><label>Он — дата <input type="date" id="cp2-birth" value="1986-05-07"></label><label>Время <input type="time" id="cp2-time" value="12:00"></label></div>
+      </div>
+      <div class="form-actions" style="margin-top:10px"><button class="btn primary" id="btn-compat">Рассчитать совместимость</button></div>
+      <div id="compat-out" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <section class="panel" id="tab-periods">
+    <div class="card">
+      <h2>Периоды</h2>
+      <p class="muted">Вимшоттари — большой период, подпериод и микропериод с датами.</p>
+      <div id="periods-out">Нажми «Показать календарь» — подтяну твою карту.</div>
+    </div>
   </section>
 </main>
 <script src="js/astronomy.min.js"></script>
 <script src="js/jyotish.js"></script>
 <script src="js/muhurta.js"></script>
+<script src="js/compat.js"></script>
 <script src="js/app-compat.js"></script>
 </body>
 </html>

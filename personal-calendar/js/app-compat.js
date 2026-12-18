@@ -144,4 +144,69 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   if(saved && saved.birth){ hideInputs(); }
   renderGrid(2026,11);
+
+  // ===== Совместимость =====
+  const btnCompat=document.getElementById('btn-compat');
+  const compatOut=document.getElementById('compat-out');
+  function parseBirth(dateStr,timeStr){
+    if(!dateStr) return null;
+    const [y,m,d]=dateStr.split('-').map(Number);
+    const [hh,mm]=(timeStr||'12:00').split(':').map(Number);
+    return {y,m,d,hh,mm,tz:3,lat:43.02,lon:44.68};
+  }
+  function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
+  btnCompat?.addEventListener('click',()=>{
+    const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value);
+    const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value);
+    if(!p1||!p2){ compatOut.innerHTML='<span style="color:red">Заполни обе даты</span>'; return; }
+    try{
+      const c1=Jyotish.computeChart(p1);
+      const c2=Jyotish.computeChart(p2);
+      const res=Compat.ashtakoota(c1,c2,'Она','Он');
+      let html=`<div style="font-weight:700;margin-bottom:8px">Итог: ${res.total.toFixed(1)} / 36 — ${res.verdict}</div>`;
+      html+='<div style="display:grid;gap:6px">';
+      res.kutas.forEach(k=>{
+        const color=k.score>=k.max*0.6?'green':(k.score===0?'#b00':'#b58900');
+        html+=`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:4px 0"><span>${k.name} (${k.max})<br><small style="color:#666">${k.detail}</small></span><span style="color:${color};font-weight:600">${k.score.toFixed(1)}</span></div>`;
+      });
+      html+='</div>';
+      html+=`<div style="margin-top:10px;font-size:13px;color:#444">Луна: она — ${c1.planets.Moon.sign} ${c1.planets.Moon.nakshatra}, он — ${c2.planets.Moon.sign} ${c2.planets.Moon.nakshatra}</div>`;
+      compatOut.innerHTML=html;
+    }catch(e){ compatOut.innerHTML='<span style="color:red">Ошибка: '+e.message+'</span>'; }
+  });
+
+  // ===== Периоды =====
+  const periodsOut=document.getElementById('periods-out');
+  function renderPeriods(){
+    const p=parseBirth(birthEl.value, timeEl.value);
+    if(!p||!p.y){ periodsOut.innerHTML='Введи дату в календаре'; return; }
+    try{
+      const chart=Jyotish.computeChart(p);
+      const maha=chart.mahadasha;
+      const curM=chart.currentMaha, curA=chart.currentAntar;
+      let html=`<div style="font-weight:600">Сейчас: <b>${curM.planet}</b> (${fmtDate(curM.start)} — ${fmtDate(curM.end)}), подпериод <b>${curA.planet}</b> (${fmtDate(curA.start)} — ${fmtDate(curA.end)})</div>`;
+      html+='<div style="margin-top:10px"><b>Большие периоды:</b><div style="display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:12px;margin-top:6px">';
+      html+='<div style="font-weight:600">Планета</div><div style="font-weight:600">Начало</div><div style="font-weight:600">Конец</div>';
+      maha.forEach(md=>{
+        const bold=md.planet===curM.planet?'font-weight:700;background:#e8f5e9':'';
+        html+=`<div style="${bold}">${md.planet}</div><div>${fmtDate(md.start)}</div><div>${fmtDate(md.end)}</div>`;
+      });
+      html+='</div></div>';
+      // подпериоды текущей
+      const antar=Jyotish.antardasha(maha, curM);
+      html+='<div style="margin-top:12px"><b>Подпериоды текущего — '+curM.planet+':</b><div style="display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:12px;margin-top:6px">';
+      html+='<div style="font-weight:600">Антара</div><div style="font-weight:600">Начало</div><div style="font-weight:600">Конец</div>';
+      antar.forEach(ad=>{
+        const bold=ad.planet===curA.planet?'font-weight:700;background:#eef4ff':'';
+        html+=`<div style="${bold}">${ad.planet}</div><div>${fmtDate(ad.start)}</div><div>${fmtDate(ad.end)}</div>`;
+      });
+      html+='</div></div>';
+      periodsOut.innerHTML=html;
+    }catch(e){ periodsOut.innerHTML='Ошибка: '+e.message; }
+  }
+  // обновлять периоды при показе вкладки и при изменении даты
+  document.querySelectorAll('[data-tab="periods"]').forEach(t=> t.addEventListener('click', renderPeriods));
+  btnShow?.addEventListener('click', renderPeriods);
+  // сразу если есть сохранённая дата
+  if(saved && saved.birth) renderPeriods();
 });
