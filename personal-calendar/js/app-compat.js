@@ -145,18 +145,42 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderGrid(2026,11);
 
   // ===== Совместимость =====
-  const COMPAT_KEY='pc_compat_v1';
+  const COMPAT_LIST_KEY='pc_compat_list';
   const btnCompat=document.getElementById('btn-compat');
   const compatOut=document.getElementById('compat-out');
+  const compatSavedSel=document.getElementById('cp-saved');
+  const btnCompatLoad=document.getElementById('btn-compat-load');
+  const btnCompatDel=document.getElementById('btn-compat-del');
   function parseBirth(dateStr,timeStr){
     if(!dateStr) return null;
     const [y,m,d]=dateStr.split('-').map(Number);
     const [hh,mm]=(timeStr||'12:00').split(':').map(Number);
     return {y,m,d,hh,mm,tz:3,lat:43.02,lon:44.68};
   }
-  function loadCompat(){ try{ return JSON.parse(localStorage.getItem(COMPAT_KEY)||'null'); }catch(e){return null} }
-  function saveCompat(){ try{ localStorage.setItem(COMPAT_KEY, JSON.stringify({n1:document.getElementById('cp1-name').value, b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, n2:document.getElementById('cp2-name').value, b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value})); }catch(e){} }
-  (function(){ const s=loadCompat(); if(s){ if(s.n1) document.getElementById('cp1-name').value=s.n1; if(s.b1) document.getElementById('cp1-birth').value=s.b1; if(s.t1) document.getElementById('cp1-time').value=s.t1; if(s.n2) document.getElementById('cp2-name').value=s.n2; if(s.b2) document.getElementById('cp2-birth').value=s.b2; if(s.t2) document.getElementById('cp2-time').value=s.t2; }})();
+  function loadCompatList(){ try{ return JSON.parse(localStorage.getItem(COMPAT_LIST_KEY)||'[]'); }catch(e){return []} }
+  function saveCompatList(list){ try{ localStorage.setItem(COMPAT_LIST_KEY, JSON.stringify(list)); }catch(e){} }
+  function refreshCompatList(){
+    const list=loadCompatList(); compatSavedSel.innerHTML='<option value="">— выбери —</option>';
+    list.forEach((it,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=(it.n1||'Она')+' + '+(it.n2||'Он')+' ('+it.b1+'/'+it.b2+')'; compatSavedSel.appendChild(o); });
+  }
+  refreshCompatList();
+  function saveCompat(){
+    const it={n1:document.getElementById('cp1-name').value, b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, n2:document.getElementById('cp2-name').value, b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value};
+    if(!it.b1||!it.b2) return;
+    const list=loadCompatList();
+    // не дублировать одинаковую пару
+    if(!list.some(x=> x.b1===it.b1 && x.b2===it.b2 && x.t1===it.t1 && x.t2===it.t2)){
+      list.push(it); if(list.length>20) list.shift(); saveCompatList(list); refreshCompatList();
+    }
+  }
+  btnCompatLoad?.addEventListener('click',()=>{
+    const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
+    const it=list[idx]; document.getElementById('cp1-name').value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp2-name').value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00';
+  });
+  btnCompatDel?.addEventListener('click',()=>{
+    const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
+    list.splice(parseInt(idx,10),1); saveCompatList(list); refreshCompatList();
+  });
   function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
   btnCompat?.addEventListener('click',()=>{
     saveCompat();
