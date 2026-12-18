@@ -41,24 +41,22 @@ document.addEventListener('DOMContentLoaded',()=>{
     const days=monthDays(y,m);
     const start=firstWeekday(y,m);
     const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-    const WEEKDAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
-    const weekdayOf1 = firstWeekday(y,m);
-    let html='<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><button class="btn small" id="prevM">◀</button><b>'+MONTHS[m]+' '+y+'</b><button class="btn small" id="nextM">▶</button></div>';
-    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;font-weight:600;color:#555"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>';
-    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:4px">';
+    const today=new Date(); const isCurrentMonth = y===today.getFullYear() && m===today.getMonth();
+    const todayD=today.getDate();
+    // красивая шапка месяца
+    let html='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04)"><button class="btn small" id="prevM" style="min-width:36px">◀</button><div style="text-align:center"><div style="font-weight:800;font-size:16px;letter-spacing:.3px">'+MONTHS[m]+' '+y+'</div><div style="font-size:11px;color:#8a8075;letter-spacing:.6px;text-transform:uppercase">выбери день</div></div><button class="btn small" id="nextM" style="min-width:36px">▶</button></div>';
+    // сетка с weekdays
+    html+='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)">';
+    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.4px;color:#8a8075;text-transform:uppercase;margin-bottom:8px"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div style="color:#b5534a">Сб</div><div style="color:#b5534a">Вс</div></div>';
+    html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;">';
     for(let i=0;i<start;i++) html+='<div></div>';
     for(let d=1;d<=days;d++){
-      let cls='#fff', border='#ddd';
-      try{
-        const off=Math.round((new Date(y,m,d)-new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))/86400000);
-        const gen = Muhurta.dayAt(lat,lon,tz,'general', off, 30);
-        if(gen && gen.windows.length>2) cls='#e8f5e9';
-        else if(gen && gen.windows.length===0) cls='#fafafa';
-      }catch(e){}
-      html+=`<div data-day="${d}" style="border:1px solid ${border};border-radius:8px;padding:10px 2px;cursor:pointer;background:${cls};min-height:38px;display:flex;align-items:center;justify-content:center;font-weight:600">${d}</div>`;
+      const isToday=isCurrentMonth && d===todayD;
+      const col = isToday ? 'color:#fff;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 6px rgba(185,138,58,.35)' : 'color:var(--text);background:#fff;border:1px solid var(--border)';
+      html+=`<div data-day="${d}" style="border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}</div>`;
     }
-    html+='</div><div id="day-detail" style="margin-top:14px"></div>';
-    html+='<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn small" id="goPrevYear">-год</button><button class="btn small" id="goNextYear">+год</button></div>';
+    html+='</div></div><div id="day-detail" style="margin-top:14px"></div>';
+    html+='<div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn small" id="goPrevYear">‹ год назад</button><button class="btn small" id="goNextYear">год вперёд ›</button></div>';
     out.innerHTML=html;
     out.querySelectorAll('[data-day]').forEach(el=>{
       el.addEventListener('click',()=> showDay(y,m,parseInt(el.dataset.day,10)));
