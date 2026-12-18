@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Персональный календарь</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="calendar">🗓️ Календарь</button>
+    <button class="tab" data-tab="compat">💞 Совместимость</button>
+  </nav>
+</header>
+<main>
+  <section class="panel active" id="tab-calendar">
+    <div class="card" id="cal-input-card">
+      <label>Ваша дата рождения <input type="date" id="c-birth"></label>
+      <label>Время <input type="time" id="c-time" value="12:00"></label>
+      <div class="form-actions">
+        <button class="btn primary" id="btn-show">Показать календарь</button>
+        <button class="btn" id="btn-pdf">📄 PDF на год</button>
+      </div>
+      <div id="cal-out"></div>
+    </div>
+  </section>
+  <section class="panel" id="tab-compat">
+    <div class="card"><h2>Совместимость</h2><p class="muted">Введите две даты — как в основном приложении.</p><div id="compat-out">Скопирую логику из Джйотиш 2 в следующем шаге.</div></div>
+  </section>
+</main>
+<script src="js/astronomy.min.js"></script>
+<script src="js/jyotish.js"></script>
+<script src="js/muhurta.js"></script>
+<script src="js/app-compat.js"></script>
+</body>
+</html>
