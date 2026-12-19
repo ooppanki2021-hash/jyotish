@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     // собрать по сферам — currentMode берём глобальный (дед по умолчанию)
     const sphereNames={business:'бизнеса',education:'учебы',health:'здоровья',finance:'денег',travel:'поездок',property:'недвижки / переезда / дома',general:'общего',emotions:'психотерапии',relations:'отношений',habit:'привычки',haircut_money:'стрижки на деньги',spend_self:'трат на себя',friends:'встречи с друзьями',income_source:'источника дохода',sport:'спорта',meditation:'медитации / книг',wedding:'свадьбы',dentist:'стоматолога',cosmetologist:'косметолога',surgery:'операции'};
     const sphereExplain={
-      property:'Это про квартиру, перестановку, уборку, обустройство дома, покупку для дома. Вот там завтра гладко.',
+      property:'Это про квартиру, перестановку, уборку, обустройство дома, покупку для дома. В этот день — гладко.',
       business:'Это про клиентов, запуски, переговоры, договора — начинать бизнес-дело.',
       finance:'Это про оплаты, займы, вложения, крупные покупки.',
       health:'Это про врачей, процедуры, оздоровление.',
@@ -286,10 +286,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     notesHtml+=`<div style="margin-top:10px"><button id="note-open" style="width:100%;padding:14px;background:#fff;border:2px dashed var(--accent);border-radius:12px;font-size:16px;color:var(--muted);cursor:pointer">+ Написать заметку</button></div></div>`;
     html+=`<div id="note-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fffdf9;border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:480px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-weight:700;font-size:16px;margin-bottom:10px">Заметка на ${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y}</div><textarea id="note-input" rows="4" placeholder="" style="width:100%;padding:14px;border:2px solid var(--accent);border-radius:12px;font-size:17px;min-height:100px;line-height:1.5;background:#fff;color:var(--text);box-sizing:border-box"></textarea><div style="display:flex;gap:10px;margin-top:10px;align-items:center"><label style="display:flex;align-items:center;gap:6px;font-size:14px">⏰ <input type="time" id="note-time" value="09:00" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:16px"></label><div style="flex:1"></div><button class="btn small" id="note-cancel" style="padding:8px 14px;font-size:18px;line-height:1;min-width:36px">×</button><button class="btn primary" id="note-add" style="padding:8px 14px;font-size:18px;line-height:1;min-width:36px">+</button></div></div></div>`;
     if(supported.length===0){
-      html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
+      html+=`<div style="margin:10px 0;font-size:14px">В этот день ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
-      // поддержанные — каждый с окнами
-      supported.forEach(key=>{
+      // через Найти выбранная сфера первая, потом остальное
+      let ordered=[];
+      if(filterSphere && supported.includes(filterSphere)){ ordered.push(filterSphere); supported.forEach(k=>{ if(k!==filterSphere) ordered.push(k); }); }
+      else ordered=supported;
+      ordered.forEach(key=>{
         const label= sphereNames[key] || key;
         const wins=supportedData[key];
         html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Поддержан — ${label}:</div>`;
