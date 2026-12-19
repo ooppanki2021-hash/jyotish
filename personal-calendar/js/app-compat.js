@@ -18,7 +18,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   const saved=loadProfile();
   if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; }
   else { if(birthEl && !birthEl.value) birthEl.value='1984-04-27'; if(timeEl && !timeEl.value) timeEl.value='00:40'; }
-  function hideInputs(){ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none'); if(!document.getElementById('btn-edit')){ let b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='✎ Изменить данные'; b.style.marginBottom='8px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); b.remove(); }; document.getElementById('cal-input-card').prepend(b); } }
+  let filterSphere=null;
+  function hideInputs(){
+    document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none');
+    if(!document.getElementById('btn-edit-bar')){
+      const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='8px'; bar.style.flexWrap='wrap';
+      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); bar.remove(); };
+      const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.padding='8px 10px'; sel.style.borderRadius='18px';
+      sel.innerHTML='<option value=\"\">найти</option>'+activities.map(a=>`<option value=\"${a.key}\">${a.label}</option>`).join('');
+      sel.onchange=()=>{ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
+      bar.appendChild(b); bar.appendChild(sel);
+      document.getElementById('cal-input-card').prepend(bar);
+      // восстановить выбор
+      if(filterSphere) sel.value=filterSphere;
+    }
+  }
   let currentY=2026, currentM=11; // декабрь 2026
   const lat=43.02, lon=44.68, tz=3;
   const activities=[
@@ -56,7 +70,17 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(let i=0;i<start;i++) html+='<div></div>';
     for(let d=1;d<=days;d++){
       const isToday=isCurrentMonth && d===todayD;
-      const col = isToday ? 'color:#fff;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 6px rgba(185,138,58,.35)' : 'color:var(--text);background:#fff;border:1px solid var(--border)';
+      let col = isToday ? 'color:#fff;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 6px rgba(185,138,58,.35)' : 'color:var(--text);background:#fff;border:1px solid var(--border)';
+      // подсветка по фильтру сферы
+      let isGreen=false;
+      if(filterSphere){
+        try{
+          const dayIdxF=Math.round((new Date(y,m,d)-new Date(today.getFullYear(), today.getMonth(), today.getDate()))/86400000);
+          const chk=Muhurta.dayAt(lat,lon,tz,filterSphere, dayIdxF, 30);
+          if(chk && chk.windows && chk.windows.length>0){ isGreen=true; }
+        }catch(e){}
+      }
+      if(isGreen && !isToday) col='color:#1b5e20;background:#e6f4ea;border:1px solid #a8d5b5';
       const nk=notesKey(y,m,d); const cnt=(loadNotes()[nk]||[]).length;
       const badge=cnt?`<span style="position:absolute;top:2px;right:3px;background:#b5534a;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;line-height:1">${cnt}</span>`:'';
       html+=`<div data-day="${d}" style="position:relative;border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}${badge}</div>`;
