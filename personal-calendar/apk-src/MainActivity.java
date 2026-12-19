@@ -163,7 +163,9 @@ public class MainActivity extends Activity {
             final String ttsText = voice;
             boolean played=false;
             try{
-                String asset = ttsText!=null && ttsText.contains("время прошло") ? "voice_end.mp3" : "voice_start.mp3";
+                String asset = "voice_start.mp3";
+                if(ttsText!=null && ttsText.contains("время прошло")) asset="voice_end.mp3";
+                else if(ttsText!=null && ttsText.contains("напоминаю")) asset="voice_remind.mp3";
                 AssetFileDescriptor afd = ctx.getAssets().openFd(asset);
                 MediaPlayer mp = new MediaPlayer();
                 mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
@@ -230,6 +232,14 @@ public class MainActivity extends Activity {
                 PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, pi2);
             }catch(Exception e){ toast("Не удалось поставить напоминание: "+e.getMessage()); }
+        }
+        @JavascriptInterface public void scheduleNote(long whenMs, String text){
+            try{
+                AlarmManager am=(AlarmManager)getSystemService(Context.ALARM_SERVICE);
+                Intent i=new Intent(MainActivity.this, AlarmReceiver.class); i.putExtra("text","напоминаю"); i.putExtra("voice","напоминаю"); i.putExtra("label", text!=null?text:"Заметка");
+                PendingIntent pi=PendingIntent.getBroadcast(MainActivity.this, (int)(whenMs%100000000)+99, i, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                try{ am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi); }catch(Throwable e){ am.set(AlarmManager.RTC_WAKEUP, whenMs, pi); }
+            }catch(Exception e){}
         }
         @JavascriptInterface public void setMute(boolean mute){
             try{ getSharedPreferences("pc", MODE_PRIVATE).edit().putBoolean("mute", mute).apply(); }catch(Throwable ignored){}

@@ -80,8 +80,11 @@ document.addEventListener('DOMContentLoaded',()=>{
           if(chk && chk.windows && chk.windows.length>0){ isGreen=true; }
         }catch(e){}
       }
-      if(isGreen && !isToday) col='color:#1b5e20;background:#e6f4ea;border:1px solid #a8d5b5';
       const nk=notesKey(y,m,d); const cnt=(loadNotes()[nk]||[]).length;
+      const hasNote=cnt>0;
+      if(isGreen && hasNote && !isToday) col='color:#1b5e20;background:linear-gradient(135deg,#e6f4ea 50%,#e3f2fd 50%);border:1px solid #90caf9';
+      else if(isGreen && !isToday) col='color:#1b5e20;background:#e6f4ea;border:1px solid #a8d5b5';
+      else if(hasNote && !isToday) col='color:#0d47a1;background:#e3f2fd;border:1px solid #90caf9';
       const badge=cnt?`<span style="position:absolute;top:2px;right:3px;background:#b5534a;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;line-height:1">${cnt}</span>`:'';
       html+=`<div data-day="${d}" style="position:relative;border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}${badge}</div>`;
     }
@@ -248,7 +251,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     function refreshNotes(){ renderGrid(y,m); showDay(y,m,d); }
     addBtn?.addEventListener('click',()=>{
       const v=(inp.value||'').trim(); if(!v) return;
-      const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push(v); saveNotes(all); refreshNotes();
+      const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push(v); saveNotes(all);
+      // натив — напомнить в 09:00 этого дня голосом "напоминаю"
+      try{
+        const noteDate=new Date(y,m,d,9,0,0).getTime();
+        if(noteDate>Date.now() && window.AndroidSave && window.AndroidSave.scheduleNote){
+          window.AndroidSave.scheduleNote(noteDate, v.substring(0,40));
+        }
+      }catch(e){}
+      refreshNotes();
     });
     detail.querySelectorAll('[data-del]').forEach(b=>{
       b.addEventListener('click',()=>{
@@ -264,7 +275,75 @@ document.addEventListener('DOMContentLoaded',()=>{
     setTimeout(renderPeriods, 100);
   });
   btnPdf?.addEventListener('click',()=>{
-    alert('Печать на год — выбери год стрелками и нажми PDF (подключу к calendar-pdf.js)');
+    try{
+      const year=currentY||new Date().getFullYear();
+      const {jsPDF}=window.jspdf||{};
+      if(!jsPDF){ alert('PDF библиотека не загрузилась'); return; }
+      const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+      const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      const WDS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+      const notesAll=loadNotes();
+      for(let m=0;m<12;m++){
+        if(m>0) doc.addPage();
+        const y=year;
+        // заголовок
+        doc.setFillColor(245,236,214); doc.rect(7,6,196,12,'F');
+        doc.setDrawColor(139,98,20); doc.setLineWidth(0.5); doc.line(7,18,203,18);
+        doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(139,98,20);
+        doc.text(MONTHS[m]+' '+y, 10, 14);
+        doc.setFontSize(7); doc.setTextColor(120,120,120); doc.text('Персональный календарь — заметки и напоминания', 10, 17);
+        // сетка
+        const days=monthDays(y,m);
+        const start=firstWeekday(y,m);
+        const cellW=27.0, cellH=28, cols=7, rows=6;
+        const ox=10, oy=22;
+        // шапка дней недели
+        doc.setFontSize(7); doc.setFont('helvetica','bold');
+        for(let c=0;c<7;c++){
+          const cx=ox+c*cellW;
+          if(c>=5) doc.setFillColor(255,235,235); else doc.setFillColor(245,245,245);
+          doc.rect(cx, oy, cellW, 6, 'F');
+          doc.setDrawColor(180,180,180); doc.rect(cx, oy, cellW, 6, 'S');
+          doc.setTextColor(80,80,80); doc.text(WDS[c], cx+cellW/2, oy+4, {align:'center'});
+        }
+        // клетки
+        for(let d=1; d<=days; d++){
+          const idx=start + (d-1);
+          const c=idx%7, r=Math.floor(idx/7);
+          const x=ox+c*cellW, yy=oy+6+r*cellH;
+          const nk=notesKey(y,m,d);
+          const notes=notesAll[nk]||[];
+          const hasNote=notes.length>0;
+          // фон
+          if(hasNote){ doc.setFillColor(227,242,253); doc.rect(x,yy,cellW,cellH,'F'); }
+          else { doc.setFillColor(255,255,255); doc.rect(x,yy,cellW,cellH,'F'); }
+          doc.setDrawColor(200,200,200); doc.rect(x,yy,cellW,cellH,'S');
+          // дата
+          doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(30,30,30);
+          doc.text(String(d), x+2, yy+5);
+          // заметки
+          if(hasNote){
+            doc.setFont('helvetica','normal'); doc.setFontSize(5.5); doc.setTextColor(13,71,161);
+            let yText=yy+9;
+            const maxLines=4;
+            let lines=[];
+            notes.forEach(t=>{ const w=doc.splitTextToSize(t, cellW-4); w.forEach(l=> lines.push(l)); });
+            lines.slice(0,maxLines).forEach(l=>{ if(yText<yy+cellH-2){ doc.text(l, x+2, yText); yText+=3; } });
+            if(lines.length>maxLines){ doc.setFontSize(4); doc.text('…', x+2, yText); }
+          }
+        }
+        // пустые клетки до/после уже белые с рамкой — не нужно
+        doc.setFontSize(6); doc.setTextColor(150,150,150); doc.text('Стр. '+(m+1)+'/12', 100, 292, {align:'center'});
+      }
+      // сохранение
+      const fname='календарь-'+year+'.pdf';
+      if(window.AndroidSave && window.AndroidSave.saveBase64){
+        const b64=doc.output('datauristring').split(',')[1]||'';
+        window.AndroidSave.saveBase64(fname, b64);
+      } else {
+        doc.save(fname);
+      }
+    }catch(e){ alert('Ошибка PDF: '+e.message); }
   });
   // mute
   const muteBtn=document.getElementById('mute-btn');
@@ -277,6 +356,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   refreshMute();
   // при старте проверить mute из натива
   try{ if(window.AndroidSave && window.AndroidSave.isMute()) localStorage.setItem('pc_mute','1'); }catch(e){}
+  // запланировать голос "напоминаю" для всех будущих заметок
+  try{
+    if(window.AndroidSave && window.AndroidSave.scheduleNote){
+      const allN=loadNotes();
+      Object.keys(allN).forEach(k=>{
+        const parts=k.split('-'); const y=+parts[0], m=+parts[1]-1, d=+parts[2];
+        const when=new Date(y,m,d,9,0,0).getTime();
+        if(when>Date.now()){ (allN[k]||[]).forEach(t=> window.AndroidSave.scheduleNote(when, String(t).substring(0,40))); }
+      });
+    }
+  }catch(e){}
   if(saved && saved.birth){ hideInputs(); }
   renderGrid(2026,11);
 
