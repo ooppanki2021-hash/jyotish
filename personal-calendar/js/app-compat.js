@@ -7,7 +7,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       document.getElementById('tab-'+t.dataset.tab).classList.add('active');
     });
   });
-  const STORAGE_KEY='pc_profile_v1';
+  // — сброшены личные данные: старый ключ удалён
+  try{ const old=localStorage.getItem('pc_profile_v1'); if(old&&old.includes('1984')) localStorage.removeItem('pc_profile_v1'); }catch(e){}
+  try{ const cl=localStorage.getItem('pc_compat_list'); if(cl&&cl.includes('1984')) localStorage.removeItem('pc_compat_list'); }catch(e){}
+  const STORAGE_KEY='pc_profile_v2';
   const birthEl=document.getElementById('c-birth');
   const timeEl=document.getElementById('c-time');
   const out=document.getElementById('cal-out');
@@ -17,7 +20,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function saveProfile(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value, city:document.getElementById('c-city')?.value||'', cityData:mainCity})); }catch(e){} }
   const saved=loadProfile();
   if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; if(saved.city) try{ document.getElementById('c-city').value=saved.city; }catch(e){} if(saved.cityData){ mainCity=saved.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } }
-  else { if(birthEl && !birthEl.value) birthEl.value=''; if(timeEl && !timeEl.value) timeEl.value=''; }
+  else { if(birthEl) birthEl.value=''; if(timeEl) timeEl.value=''; try{ document.getElementById('c-city').value=''; }catch(e){} }
   // — город для основного календаря
   (function(){
     const cityEl=document.getElementById('c-city'); if(!cityEl||!window.CitySearch) return;
@@ -553,7 +556,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderGrid(2026,11);
 
   // ===== Совместимость =====
-  const COMPAT_LIST_KEY='pc_compat_list';
+  try{ if(localStorage.getItem('pc_compat_list')?.includes('1984')) localStorage.removeItem('pc_compat_list'); }catch(e){}
+  const COMPAT_LIST_KEY='pc_compat_list_v2';
   const btnCompat=document.getElementById('btn-compat');
   const compatOut=document.getElementById('compat-out');
   const compatSavedSel=document.getElementById('cp-saved');
