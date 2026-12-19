@@ -17,19 +17,19 @@ document.addEventListener('DOMContentLoaded',()=>{
   const btnShow=document.getElementById('btn-show');
   const btnPdf=document.getElementById('btn-pdf');
   function loadProfile(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); }catch(e){ return null; } }
-  function saveProfile(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value, city:document.getElementById('c-city')?.value||'', cityData:mainCity})); }catch(e){} }
+  function saveProfile(){ try{ var cEl=document.getElementById('c-city'); var cVal=cEl?cEl.value:''; localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value, city:cVal, cityData:mainCity})); }catch(e){} }
   const saved=loadProfile();
   if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; if(saved.city) try{ document.getElementById('c-city').value=saved.city; }catch(e){} if(saved.cityData){ mainCity=saved.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } }
   else { if(birthEl) birthEl.value=''; if(timeEl) timeEl.value=''; try{ document.getElementById('c-city').value=''; }catch(e){} }
   // — город для основного календаря
   (function(){
     const cityEl=document.getElementById('c-city'); if(!cityEl||!window.CitySearch) return;
-    const savedData=saved?.cityData; if(savedData) mainCity=savedData;
+    const savedData=saved&&saved.cityData; if(savedData) mainCity=savedData;
     try{ if(!cityEl.value) cityEl.value=mainCity.label; }catch(e){}
     function wall(){ const d=(birthEl.value||'').split('-'), t=(timeEl.value||'12:00').split(':'); return {y:+d[0],m:+d[1],d:+d[2],hh:+(t[0]||0),mm:+(t[1]||0)}; }
     CitySearch.attach(cityEl, { getWall: wall, onPick: (city)=>{ mainCity={lat:city.lat,lon:city.lon,tz:city.tz,offset:city.offset,label:city.label}; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; saveProfile(); } });
     function refreshOff(){ if(!mainCity.tz) return; const w=wall(); if(!w.y) return; const off=CitySearch.offsetHoursForWall(w.y,w.m,w.d,w.hh,w.mm,mainCity.tz); if(off!==null){ mainCity.offset=off; lat=mainCity.lat; lon=mainCity.lon; tz=off; } }
-    birthEl?.addEventListener('change', refreshOff); timeEl?.addEventListener('change', refreshOff);
+    if(birthEl) birthEl.addEventListener('change', refreshOff); if(timeEl) timeEl.addEventListener('change', refreshOff);
   })();
   let filterSphere=null;
   function hideInputs(){
@@ -419,14 +419,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     const modal=detail.querySelector('#note-modal');
     const openBtn=detail.querySelector('#note-open');
     const cancelBtn=detail.querySelector('#note-cancel');
-    openBtn?.addEventListener('click',()=>{ modal.style.display='flex'; setTimeout(()=> detail.querySelector('#note-input')?.focus(), 50); });
-    cancelBtn?.addEventListener('click',()=>{ modal.style.display='none'; });
-    modal?.addEventListener('click',(e)=>{ if(e.target===modal) modal.style.display='none'; });
+    if(openBtn) openBtn.addEventListener('click',function(){ modal.style.display='flex'; setTimeout(function(){ var inp=detail.querySelector('#note-input'); if(inp) inp.focus(); }, 50); });
+    if(cancelBtn) cancelBtn.addEventListener('click',function(){ modal.style.display='none'; });
+    if(modal) modal.addEventListener('click',function(e){ if(e.target===modal) modal.style.display='none'; });
     // навесить логику заметок
     const inp=detail.querySelector('#note-input');
     const addBtn=detail.querySelector('#note-add');
     function refreshNotes(){ renderGrid(y,m); showDay(y,m,d); }
-    addBtn?.addEventListener('click',()=>{
+    if(addBtn) addBtn.addEventListener('click',function(){
       const v=(inp.value||'').trim(); if(!v) return;
       const tmEl=detail.querySelector('#note-time'); const tm= tmEl && tmEl.value ? tmEl.value : '09:00';
       const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push({t:v, tm:tm}); saveNotes(all);
@@ -446,13 +446,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
-  btnShow?.addEventListener('click',()=>{
+  if(btnShow) btnShow.addEventListener('click',function(){
     saveProfile();
     hideInputs();
     renderGrid(2026,11);
     setTimeout(renderPeriods, 100);
   });
-  btnPdf?.addEventListener('click',()=>{
+  if(btnPdf) btnPdf.addEventListener('click',function(){
     try{
       const year=currentY||new Date().getFullYear();
       const {jsPDF}=window.jspdf||{};
@@ -529,7 +529,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // mute
   const muteBtn=document.getElementById('mute-btn');
   function refreshMute(){ const m=localStorage.getItem('pc_mute')==='1'; if(muteBtn) muteBtn.textContent=m?'🔕':'🔔'; try{ if(window.AndroidSave) window.AndroidSave.setMute(m); }catch(e){} }
-  muteBtn?.addEventListener('click',()=>{
+  if(muteBtn) muteBtn.addEventListener('click',function(){
     const cur=localStorage.getItem('pc_mute')==='1';
     localStorage.setItem('pc_mute', cur?'0':'1');
     refreshMute();
@@ -556,7 +556,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderGrid(2026,11);
 
   // ===== Совместимость =====
-  try{ if(localStorage.getItem('pc_compat_list')?.includes('1984')) localStorage.removeItem('pc_compat_list'); }catch(e){}
+  try{ var _cl=localStorage.getItem('pc_compat_list'); if(_cl&&_cl.includes('1984')) localStorage.removeItem('pc_compat_list'); }catch(e){}
   const COMPAT_LIST_KEY='pc_compat_list_v2';
   const btnCompat=document.getElementById('btn-compat');
   const compatOut=document.getElementById('compat-out');
@@ -572,7 +572,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     CitySearch.attach(el, { getWall: wall, onPick: (city)=>{ setCity({lat:city.lat,lon:city.lon,tz:city.tz,offset:city.offset,label:city.label}); } });
     // пересчёт пояса при смене даты/времени
     function refreshOff(){ const c=getCity(); if(!c.tz) return; const w=wall(); if(!w.y) return; const off=CitySearch.offsetHoursForWall(w.y,w.m,w.d,w.hh,w.mm,c.tz); if(off!==null) c.offset=off; }
-    dateEl?.addEventListener('change', refreshOff); timeEl?.addEventListener('change', refreshOff);
+    if(dateEl) dateEl.addEventListener('change', refreshOff); if(timeEl) timeEl.addEventListener('change', refreshOff);
   }
   attachCompatCity('cp1-city', ()=>cp1City, (v)=>{ cp1City=v; }); attachCompatCity('cp2-city', ()=>cp2City, (v)=>{ cp2City=v; });
   // дефолтные подписи
@@ -592,28 +592,28 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   refreshCompatList();
   function saveCompat(){
-    const it={n1:document.getElementById('cp1-name')?.value||'Она', b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, c1:document.getElementById('cp1-city').value, n2:document.getElementById('cp2-name')?.value||'Он', b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value, c2:document.getElementById('cp2-city').value, city1:cp1City, city2:cp2City};
+    const it={n1:(function(){var e=document.getElementById('cp1-name'); return e?e.value:'Она';})(), b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, c1:document.getElementById('cp1-city').value, n2:(function(){var e=document.getElementById('cp2-name'); return e?e.value:'Он';})(), b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value, c2:document.getElementById('cp2-city').value, city1:cp1City, city2:cp2City};
     if(!it.b1||!it.b2) return;
     const list=loadCompatList();
     if(!list.some(x=> x.b1===it.b1 && x.b2===it.b2 && x.t1===it.t1 && x.t2===it.t2 && x.c1===it.c1 && x.c2===it.c2)){
       list.push(it); if(list.length>20) list.shift(); saveCompatList(list); refreshCompatList();
     }
   }
-  btnCompatLoad?.addEventListener('click',()=>{
+  if(btnCompatLoad) btnCompatLoad.addEventListener('click',function(){
     const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
     const it=list[idx]; const n1el=document.getElementById('cp1-name'); if(n1el) n1el.value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp1-city').value=it.c1||''; const n2el=document.getElementById('cp2-name'); if(n2el) n2el.value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00'; document.getElementById('cp2-city').value=it.c2||''; if(it.city1) cp1City=it.city1; if(it.city2) cp2City=it.city2;
   });
-  btnCompatDel?.addEventListener('click',()=>{
+  if(btnCompatDel) btnCompatDel.addEventListener('click',function(){
     const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
     list.splice(parseInt(idx,10),1); saveCompatList(list); refreshCompatList();
   });
   function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
-  btnCompat?.addEventListener('click',()=>{
+  if(btnCompat) btnCompat.addEventListener('click',function(){
     saveCompat();
     const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value, cp1City);
     const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value, cp2City);
-    const n1=document.getElementById('cp1-name')?.value||'Она';
-    const n2=document.getElementById('cp2-name')?.value||'Он';
+    const n1=(function(){var e=document.getElementById('cp1-name'); return e?e.value:'Она';})(); 
+    const n2=(function(){var e=document.getElementById('cp2-name'); return e?e.value:'Он';})();
     if(!p1||!p2){ compatOut.innerHTML='<span style="color:red">Заполни обе даты</span>'; return; }
     try{
       const c1=Jyotish.computeChart(p1);
