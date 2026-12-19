@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       supported.forEach(key=>{
         const label= sphereNames[key] || key;
         const wins=supportedData[key];
-        html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Завтра поддержан ${supported.length===1?'только один тип дел':'тип дел'} — ${label}:</div>`;
+        html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Поддержан — ${label}:</div>`;
         wins.forEach(w=>{
           html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px">${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</div>`;
         });
