@@ -36,9 +36,11 @@
   <section class="panel" id="tab-compat">
     <div class="card">
       <h2>Совместимость</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div><label>Она — имя <input type="text" id="cp1-name" placeholder="Имя"></label><label>Дата <input type="date" id="cp1-birth"></label><label>Время <input type="time" id="cp1-time"></label><label>Место рождения <input type="text" id="cp1-city" placeholder="Город"></label></div>
-        <div><label>Он — имя <input type="text" id="cp2-name" placeholder="Имя"></label><label>Дата <input type="date" id="cp2-birth"></label><label>Время <input type="time" id="cp2-time"></label><label>Место рождения <input type="text" id="cp2-city" placeholder="Город"></label></div>
+      <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;align-items:end">
+        <div></div><div style="text-align:center;font-weight:600;font-size:13px">Она</div><div style="text-align:center;font-weight:600;font-size:13px">Он</div>
+        <div style="font-size:13px;padding:6px 0">Дата</div><div><input type="date" id="cp1-birth" style="width:100%"></div><div><input type="date" id="cp2-birth" style="width:100%"></div>
+        <div style="font-size:13px;padding:6px 0">Время</div><div><input type="time" id="cp1-time" style="width:100%"></div><div><input type="time" id="cp2-time" style="width:100%"></div>
+        <div style="font-size:13px;padding:6px 0">Место</div><div><input type="text" id="cp1-city" placeholder="Город" style="width:100%"></div><div><input type="text" id="cp2-city" placeholder="Город" style="width:100%"></div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="flex:1;min-width:200px">Сохранённые <select id="cp-saved" style="width:100%"><option value="">— выбери —</option></select></label><button class="btn small" id="btn-compat-load">Подставить</button><button class="btn small" id="btn-compat-del">Удалить</button></div>
       <div class="form-actions" style="margin-top:10px"><button class="btn primary" id="btn-compat">Рассчитать совместимость</button> <span class="muted" style="font-size:12px">сохранится в список</span></div>

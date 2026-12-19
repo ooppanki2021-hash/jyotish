@@ -588,17 +588,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   refreshCompatList();
   function saveCompat(){
-    const it={n1:document.getElementById('cp1-name').value, b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, c1:document.getElementById('cp1-city').value, n2:document.getElementById('cp2-name').value, b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value, c2:document.getElementById('cp2-city').value, city1:cp1City, city2:cp2City};
+    const it={n1:document.getElementById('cp1-name')?.value||'Она', b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, c1:document.getElementById('cp1-city').value, n2:document.getElementById('cp2-name')?.value||'Он', b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value, c2:document.getElementById('cp2-city').value, city1:cp1City, city2:cp2City};
     if(!it.b1||!it.b2) return;
     const list=loadCompatList();
-    // не дублировать одинаковую пару
     if(!list.some(x=> x.b1===it.b1 && x.b2===it.b2 && x.t1===it.t1 && x.t2===it.t2 && x.c1===it.c1 && x.c2===it.c2)){
       list.push(it); if(list.length>20) list.shift(); saveCompatList(list); refreshCompatList();
     }
   }
   btnCompatLoad?.addEventListener('click',()=>{
     const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
-    const it=list[idx]; document.getElementById('cp1-name').value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp1-city').value=it.c1||''; document.getElementById('cp2-name').value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00'; document.getElementById('cp2-city').value=it.c2||''; if(it.city1) cp1City=it.city1; if(it.city2) cp2City=it.city2;
+    const it=list[idx]; const n1el=document.getElementById('cp1-name'); if(n1el) n1el.value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp1-city').value=it.c1||''; const n2el=document.getElementById('cp2-name'); if(n2el) n2el.value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00'; document.getElementById('cp2-city').value=it.c2||''; if(it.city1) cp1City=it.city1; if(it.city2) cp2City=it.city2;
   });
   btnCompatDel?.addEventListener('click',()=>{
     const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
@@ -609,8 +608,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     saveCompat();
     const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value, cp1City);
     const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value, cp2City);
-    const n1=document.getElementById('cp1-name').value||'Она';
-    const n2=document.getElementById('cp2-name').value||'Он';
+    const n1=document.getElementById('cp1-name')?.value||'Она';
+    const n2=document.getElementById('cp2-name')?.value||'Он';
     if(!p1||!p2){ compatOut.innerHTML='<span style="color:red">Заполни обе даты</span>'; return; }
     try{
       const c1=Jyotish.computeChart(p1);
