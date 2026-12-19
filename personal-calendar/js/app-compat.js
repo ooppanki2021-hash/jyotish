@@ -163,7 +163,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e6dccf;font-size:15px"><span style="line-height:1.4">${t}</span><button class="btn small" data-del="${i}" style="padding:6px 10px;font-size:14px">×</button></div>`;
       });
     }
-    notesHtml+=`<div style="display:flex;gap:8px;margin-top:10px;align-items:flex-start"><textarea id="note-input" rows="3" placeholder="напиши заметку — видно весь текст..." style="flex:1;min-width:0;width:100%;padding:14px 16px;border:2px solid var(--accent);border-radius:12px;font-size:17px;min-height:72px;max-height:140px;resize:vertical;line-height:1.5;background:#fff;color:var(--text)"></textarea><button class="btn small" id="note-add" style="padding:14px 18px;font-size:15px;white-space:nowrap;align-self:flex-start">+ Добавить</button></div></div>`;
+    notesHtml+=`<div style="margin-top:10px"><button id="note-open" style="width:100%;padding:14px;background:#fff;border:2px dashed var(--accent);border-radius:12px;font-size:16px;color:var(--muted);cursor:pointer">+ Написать заметку</button></div></div>`;
+    html+=`<div id="note-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fffdf9;border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:480px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-weight:700;font-size:16px;margin-bottom:10px">Заметка на ${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y}</div><textarea id="note-input" rows="5" placeholder="пиши — видно весь текст..." style="width:100%;padding:16px;border:2px solid var(--accent);border-radius:12px;font-size:18px;min-height:120px;line-height:1.5;background:#fff;color:var(--text);box-sizing:border-box"></textarea><div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-end"><button class="btn small" id="note-cancel" style="padding:10px 18px">Отмена</button><button class="btn primary" id="note-add" style="padding:10px 20px">+ Добавить</button></div></div></div>`;
     if(supported.length===0){
       html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
@@ -210,6 +211,13 @@ document.addEventListener('DOMContentLoaded',()=>{
         alert('Напомню в '+fmtTime(start,tz)+' «пора поделать» и в '+fmtTime(end,tz)+' «время прошло»');
       });
     });
+    // модалка заметки
+    const modal=detail.querySelector('#note-modal');
+    const openBtn=detail.querySelector('#note-open');
+    const cancelBtn=detail.querySelector('#note-cancel');
+    openBtn?.addEventListener('click',()=>{ modal.style.display='flex'; setTimeout(()=> detail.querySelector('#note-input')?.focus(), 50); });
+    cancelBtn?.addEventListener('click',()=>{ modal.style.display='none'; });
+    modal?.addEventListener('click',(e)=>{ if(e.target===modal) modal.style.display='none'; });
     // навесить логику заметок
     const inp=detail.querySelector('#note-input');
     const addBtn=detail.querySelector('#note-add');
@@ -218,7 +226,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       const v=(inp.value||'').trim(); if(!v) return;
       const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push(v); saveNotes(all); refreshNotes();
     });
-    inp?.addEventListener('keydown',e=>{ if(e.key==='Enter'){ addBtn.click(); }});
     detail.querySelectorAll('[data-del]').forEach(b=>{
       b.addEventListener('click',()=>{
         const idx=parseInt(b.dataset.del,10); const all=loadNotes(); if(all[nkey]){ all[nkey].splice(idx,1); if(all[nkey].length===0) delete all[nkey]; saveNotes(all); refreshNotes(); }
