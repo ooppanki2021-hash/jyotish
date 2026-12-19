@@ -181,17 +181,19 @@ document.addEventListener('DOMContentLoaded',()=>{
       const unsNames=unsupported.filter(k=>k!=='general').map(k=> sphereNames[k]||k).join(', ');
       if(unsNames) html+=`<div style="margin:10px 0;font-size:14px">Для ${unsNames} — чистых окон нет, начинать важное не стоит.</div>`;
     }
-    // заметки на день
+    // заметки на день — поддержка старого формата string и нового {t,tm}
     const nkey=notesKey(y,m,d);
-    const notesArr=(loadNotes()[nkey]||[]);
+    const rawArr=(loadNotes()[nkey]||[]);
+    const notesArr=rawArr.map(v=> typeof v==='string' ? {t:v, tm:'09:00'} : v);
     let notesHtml=`<div style="margin-top:14px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:10px"><div style="font-weight:700;font-size:15px">Заметки / напоминания — ${notesArr.length?notesArr.length+' шт.':'пока пусто'}</div>`;
     if(notesArr.length){
-      notesArr.forEach((t,i)=>{
-        notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e6dccf;font-size:15px"><span style="line-height:1.4">${t}</span><button class="btn small" data-del="${i}" style="padding:6px 10px;font-size:14px">×</button></div>`;
+      notesArr.forEach((o,i)=>{
+        const tv=o.tm?` <span style="color:var(--accent);font-weight:700">⏰ ${o.tm}</span>`:'';
+        notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e6dccf;font-size:15px"><span style="line-height:1.4">${o.t}${tv}</span><button class="btn small" data-del="${i}" style="padding:6px 10px;font-size:14px">×</button></div>`;
       });
     }
     notesHtml+=`<div style="margin-top:10px"><button id="note-open" style="width:100%;padding:14px;background:#fff;border:2px dashed var(--accent);border-radius:12px;font-size:16px;color:var(--muted);cursor:pointer">+ Написать заметку</button></div></div>`;
-    html+=`<div id="note-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fffdf9;border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:480px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-weight:700;font-size:16px;margin-bottom:10px">Заметка на ${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y}</div><textarea id="note-input" rows="5" placeholder="пиши — видно весь текст..." style="width:100%;padding:16px;border:2px solid var(--accent);border-radius:12px;font-size:18px;min-height:120px;line-height:1.5;background:#fff;color:var(--text);box-sizing:border-box"></textarea><div style="display:flex;gap:10px;margin-top:12px;justify-content:flex-end"><button class="btn small" id="note-cancel" style="padding:10px 18px">Отмена</button><button class="btn primary" id="note-add" style="padding:10px 20px">+ Добавить</button></div></div></div>`;
+    html+=`<div id="note-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fffdf9;border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:480px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-weight:700;font-size:16px;margin-bottom:10px">Заметка на ${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y}</div><textarea id="note-input" rows="4" placeholder="пиши — видно весь текст..." style="width:100%;padding:14px;border:2px solid var(--accent);border-radius:12px;font-size:17px;min-height:100px;line-height:1.5;background:#fff;color:var(--text);box-sizing:border-box"></textarea><div style="display:flex;gap:10px;margin-top:10px;align-items:center"><label style="display:flex;align-items:center;gap:6px;font-size:14px">⏰ <input type="time" id="note-time" value="09:00" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:16px"></label><div style="flex:1"></div><button class="btn small" id="note-cancel" style="padding:10px 18px">Отмена</button><button class="btn primary" id="note-add" style="padding:10px 20px">+ Добавить</button></div></div></div>`;
     if(supported.length===0){
       html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
@@ -251,10 +253,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     function refreshNotes(){ renderGrid(y,m); showDay(y,m,d); }
     addBtn?.addEventListener('click',()=>{
       const v=(inp.value||'').trim(); if(!v) return;
-      const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push(v); saveNotes(all);
-      // натив — напомнить в 09:00 этого дня голосом "напоминаю"
+      const tmEl=detail.querySelector('#note-time'); const tm= tmEl && tmEl.value ? tmEl.value : '09:00';
+      const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push({t:v, tm:tm}); saveNotes(all);
       try{
-        const noteDate=new Date(y,m,d,9,0,0).getTime();
+        const [hh,mm]=tm.split(':').map(Number);
+        const noteDate=new Date(y,m,d,hh,mm,0).getTime();
         if(noteDate>Date.now() && window.AndroidSave && window.AndroidSave.scheduleNote){
           window.AndroidSave.scheduleNote(noteDate, v.substring(0,40));
         }
@@ -327,7 +330,7 @@ document.addEventListener('DOMContentLoaded',()=>{
             let yText=yy+9;
             const maxLines=4;
             let lines=[];
-            notes.forEach(t=>{ const w=doc.splitTextToSize(t, cellW-4); w.forEach(l=> lines.push(l)); });
+            notes.forEach(v=>{ const txt= typeof v==='string' ? v : (v.tm? v.tm+' '+v.t : v.t); const w=doc.splitTextToSize(txt, cellW-4); w.forEach(l=> lines.push(l)); });
             lines.slice(0,maxLines).forEach(l=>{ if(yText<yy+cellH-2){ doc.text(l, x+2, yText); yText+=3; } });
             if(lines.length>maxLines){ doc.setFontSize(4); doc.text('…', x+2, yText); }
           }
@@ -356,14 +359,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   refreshMute();
   // при старте проверить mute из натива
   try{ if(window.AndroidSave && window.AndroidSave.isMute()) localStorage.setItem('pc_mute','1'); }catch(e){}
-  // запланировать голос "напоминаю" для всех будущих заметок
+  // запланировать голос "напоминаю" для всех будущих заметок (с их временем)
   try{
     if(window.AndroidSave && window.AndroidSave.scheduleNote){
       const allN=loadNotes();
       Object.keys(allN).forEach(k=>{
         const parts=k.split('-'); const y=+parts[0], m=+parts[1]-1, d=+parts[2];
-        const when=new Date(y,m,d,9,0,0).getTime();
-        if(when>Date.now()){ (allN[k]||[]).forEach(t=> window.AndroidSave.scheduleNote(when, String(t).substring(0,40))); }
+        (allN[k]||[]).forEach(v=>{
+          const o= typeof v==='string' ? {t:v, tm:'09:00'} : v;
+          const [hh,mm]=(o.tm||'09:00').split(':').map(Number);
+          const when=new Date(y,m,d,hh,mm,0).getTime();
+          if(when>Date.now()) window.AndroidSave.scheduleNote(when, String(o.t).substring(0,40));
+        });
       });
     }
   }catch(e){}
