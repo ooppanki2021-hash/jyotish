@@ -99,7 +99,20 @@
     general:  { label:'Важное дело (если сомневаетесь или всё сразу)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,13,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
     psychotherapy:{ label:'Психотерапия (сеанс)', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[4,6,7,12,16,21,25,26], badNak:[1,5,8,17,18], goodVara:[1,2,3,4,5], badVara:[0,6] },
     emotions: { label:'Эмоции (проработка чувств)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[4,6,12,14,16,21,25], badNak:[1,5,8,17,18], goodVara:[1,2,4,5], badVara:[0,6] },
-    relations: { label:'Отношения (пара, семья)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] }
+    relations: { label:'Отношения (пара, семья)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    habit: { label:'Внедрить привычку', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,13,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    haircut_money:{ label:'Стрижка на деньги', goodTithi:[2,3,5,7,10,13], badTithi:[4,9,14,30], goodNak:[7,11,12,16,21,25], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[0,2,6] },
+    buy_tech:{ label:'Покупка техники', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,13,14,16,20,21,22], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    buy_property:{ label:'Покупка недвижимости', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,11,12,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[4,5], badVara:[2] },
+    spend_self:{ label:'Траты на себя', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[7,11,12,14,16,20,25], badNak:[1,5,8,17,18], goodVara:[1,5], badVara:[2,6] },
+    friends:{ label:'Встреча с друзьями', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[6,7,11,12,13,14,16,20,21,25], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    income_source:{ label:'Заложить источник дохода', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[3,4,7,11,12,13,16,20,21,22,25], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    sport:{ label:'Занятия спортом', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,16,20,21], badNak:[1,5,8,17,18], goodVara:[2,3], badVara:[0,6] },
+    meditation:{ label:'Медитация / книги', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[4,6,7,12,16,21,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4], badVara:[2,6] },
+    wedding:{ label:'Свадьба', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    dentist:{ label:'Стоматолог', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[4,6,7,12,16,21], badNak:[1,5,8,17,18], goodVara:[1,2,3,4,5], badVara:[0,6] },
+    cosmetologist:{ label:'Косметолог', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,7,11,12,14,16,20,21,25], badNak:[1,5,8,17,18], goodVara:[1,5], badVara:[2,6] },
+    surgery:{ label:'Операция', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,6,9,14,30], goodNak:[4,6,7,12,16,21], badNak:[1,5,8,9,17,18,24], goodVara:[1,2,3,4], badVara:[0,6] }
   };
 
   function inA(arr, v){ return arr.indexOf(v) >= 0; }
