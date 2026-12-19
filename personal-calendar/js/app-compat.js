@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e6dccf;font-size:15px"><span style="line-height:1.4">${t}</span><button class="btn small" data-del="${i}" style="padding:6px 10px;font-size:14px">×</button></div>`;
       });
     }
-    notesHtml+=`<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><textarea id="note-input" rows="2" placeholder="напиши заметку..." style="flex:1;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:16px;min-height:48px;resize:vertical;line-height:1.4"></textarea><button class="btn small" id="note-add" style="padding:12px 16px;font-size:14px;white-space:nowrap">+ Добавить</button></div></div>`;
+    notesHtml+=`<div style="display:flex;gap:8px;margin-top:10px;align-items:flex-start"><textarea id="note-input" rows="3" placeholder="напиши заметку — видно весь текст..." style="flex:1;min-width:0;width:100%;padding:14px 16px;border:2px solid var(--accent);border-radius:12px;font-size:17px;min-height:72px;max-height:140px;resize:vertical;line-height:1.5;background:#fff;color:var(--text)"></textarea><button class="btn small" id="note-add" style="padding:14px 18px;font-size:15px;white-space:nowrap;align-self:flex-start">+ Добавить</button></div></div>`;
     if(supported.length===0){
       html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
