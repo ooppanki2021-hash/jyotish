@@ -343,7 +343,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         });
         let expl='';
         if(currentMode==='profi'){ expl=sphereExplainProfi[key]||sphereExplain[key]||''; try{ const a=Muhurta.ACTIVITIES[key]; if(a) expl+=`<div style="margin-top:6px;font-family:monospace;font-size:11px;color:#555">титхи ${a.goodTithi.join(',')} ✓ / ${a.badTithi.join(',')} ✗ · накш ${a.goodNak.join(',')} ✓ / ${a.badNak.join(',')} ✗ · вара ${a.goodVara.join(',')} ✓ / ${a.badVara.join(',')} ✗ · порог ≥3, Раху-кала −</div>`; }catch(e){} }
-        else if(currentMode==='almost'){ expl=sphereExplain[key]||''; try{ const a=Muhurta.ACTIVITIES[key]; if(a) expl+=`<div style="margin-top:6px;font-size:11px;color:#555">Основа: титхи ${a.goodTithi.join(',')} ✓ / ${a.badTithi.join(',')} ✗ · накш ${a.goodNak.join(',')} ✓ / ${a.badNak.join(',')} ✗ · вара ${a.goodVara.join(',')} ✓ / ${a.badVara.join(',')} ✗</div>`; }catch(e){} }
         else expl=sphereExplain[key]||'';
         html+=`<div style="margin-top:8px;font-size:13px;color:#333">${expl}</div></div>`;
       });
