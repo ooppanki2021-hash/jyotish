@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         const wins=supportedData[key];
         html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Поддержан — ${label}:</div>`;
         wins.forEach(w=>{
-          html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px">${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</div>`;
+          html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</span> <button class="btn small nb" data-start="${w.start}" data-label="${label}" style="padding:2px 8px;font-size:11px;margin-left:8px">NB</button></div>`;
         });
         html+=`<div style="margin-top:8px;font-size:13px;color:#333">${sphereExplain[key]||''}</div></div>`;
       });
@@ -168,6 +168,39 @@ document.addEventListener('DOMContentLoaded',()=>{
     html+= notesHtml;
     html+=`</div>`;
     detail.innerHTML=html;
+    // NB — напоминания
+    detail.querySelectorAll('.nb').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const start=parseInt(b.dataset.start,10);
+        const label=b.dataset.label;
+        const now=Date.now();
+        const diff=start-now;
+        if(diff<=0){ alert('Время уже прошло — выбери будущее окно'); return; }
+        // запросить разрешение на уведомления
+        if(window.Notification && Notification.permission!=='granted'){
+          Notification.requestPermission();
+        }
+        b.textContent='✓';
+        b.disabled=true;
+        setTimeout(()=>{
+          // голос
+          try{
+            const utter=new SpeechSynthesisUtterance('пора поделать');
+            utter.lang='ru-RU'; utter.rate=0.9;
+            speechSynthesis.speak(utter);
+          }catch(e){}
+          // уведомление
+          try{
+            if(window.Notification && Notification.permission==='granted'){
+              new Notification('Персональный календарь — пора!', {body: label+' — окно началось, заходи в календарь', icon:'img/hero-om-purple.jpg'});
+            } else {
+              alert('Пора поделать — '+label);
+            }
+          }catch(e){ alert('Пора поделать — '+label); }
+        }, diff);
+        alert('Напомню в '+fmtTime(start,tz)+' — голосом скажу «пора поделать», зайдёшь и увидишь что делать');
+      });
+    });
     // навесить логику заметок
     const inp=detail.querySelector('#note-input');
     const addBtn=detail.querySelector('#note-add');
