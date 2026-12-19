@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'ded'; }catch(e){ return 'ded'; } }
   let currentMode=getMode();
   let lastDay=null;
-  let mainCity={lat:42.07,lon:44.96,tz:'Europe/Moscow',offset:3,label:'Владикавказ'};
+  let mainCity={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''};
   let currentY=2026, currentM=11; // декабрь 2026
   let lat=mainCity.lat, lon=mainCity.lon, tz=mainCity.offset;
   // — группы: первые 7 — ★ Классика, остальные раскиданы по логическим блокам
@@ -560,7 +560,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const btnCompatLoad=document.getElementById('btn-compat-load');
   const btnCompatDel=document.getElementById('btn-compat-del');
   // — города для совместимости
-  let cp1City={lat:42.07,lon:44.96,tz:'Europe/Moscow',offset:3,label:'Владикавказ'}, cp2City={lat:55.75,lon:37.61,tz:'Europe/Moscow',offset:3,label:'Москва'};
+  let cp1City={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''}, cp2City={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''};
   function attachCompatCity(inputId, getCity, setCity){
     const el=document.getElementById(inputId); if(!el||!window.CitySearch) return;
     const dateEl=document.getElementById(inputId.replace('-city','-birth')), timeEl=document.getElementById(inputId.replace('-city','-time'));
