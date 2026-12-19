@@ -183,29 +183,28 @@ public class MainActivity extends Activity {
                         Object can=(AlarmManager.class.getMethod("canScheduleExactAlarms").invoke(am));
                         if(can instanceof Boolean && !((Boolean)can)){
                             toast("Разреши точные будильники в настройках — пока поставлю неточно");
-                            Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("voice","пора поделать"); i1.putExtra("label",label);
+                            Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать"); i1.putExtra("voice","пора поделать"); i1.putExtra("label","Персональный календарь");
                             PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                             am.set(AlarmManager.RTC_WAKEUP, startMs, pi1);
-                            Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("voice","время прошло"); i2.putExtra("label",label);
+                            Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло"); i2.putExtra("voice","время прошло"); i2.putExtra("label","Персональный календарь");
                             PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                             am.set(AlarmManager.RTC_WAKEUP, endMs, pi2);
                             return;
                         }
                     }
                 }catch(Throwable ignored){}
-                // start — голосом "пора поделать", в уведомлении видно что делать
-                Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("voice","пора поделать"); i1.putExtra("label",label);
+                // start — только голос
+                Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать"); i1.putExtra("voice","пора поделать"); i1.putExtra("label","Персональный календарь");
                 PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, startMs, pi1);
-                // end — голосом "время прошло"
-                Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("voice","время прошло"); i2.putExtra("label",label);
+                // end — только голос
+                Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло"); i2.putExtra("voice","время прошло"); i2.putExtra("label","Персональный календарь");
                 PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, pi2);
-                toast("Напоминания поставлены: начало и конец");
             }catch(Exception e){ toast("Не удалось поставить напоминание: "+e.getMessage()); }
         }
         @JavascriptInterface public void setMute(boolean mute){
-            try{ getSharedPreferences("pc", MODE_PRIVATE).edit().putBoolean("mute", mute).apply(); toast(mute?"Звук выключен":"Звук включён"); }catch(Throwable ignored){}
+            try{ getSharedPreferences("pc", MODE_PRIVATE).edit().putBoolean("mute", mute).apply(); }catch(Throwable ignored){}
         }
         @JavascriptInterface public boolean isMute(){ try{ return getSharedPreferences("pc", MODE_PRIVATE).getBoolean("mute", false); }catch(Throwable ignored){ return false; } }
     }
