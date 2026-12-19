@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='8px'; bar.style.flexWrap='wrap';
       const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); bar.remove(); };
       const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.padding='8px 10px'; sel.style.borderRadius='18px';
-      sel.innerHTML='<option value=\"\">найти</option>'+activities.map(a=>`<option value=\"${a.key}\">${a.label}</option>`).join('');
+      sel.innerHTML='<option value=\"\">Найти</option>'+activities.map(a=>`<option value=\"${a.key}\">${a.label}</option>`).join('');
       sel.onchange=()=>{ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
       bar.appendChild(b); bar.appendChild(sel);
       document.getElementById('cal-input-card').prepend(bar);
