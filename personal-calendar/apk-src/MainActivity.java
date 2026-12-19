@@ -14,6 +14,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
@@ -154,16 +156,24 @@ public class MainActivity extends Activity {
                 b.setContentIntent(pi);
                 nm.notify((int)System.currentTimeMillis(), b.build());
             }catch(Throwable ignored){}
-            // озвучка — голосом как просила
+            // озвучка — только "пора поделать" / "время прошло"
             try{
                 final String ttsText=voice;
                 final TextToSpeech[] holder=new TextToSpeech[1];
-                holder[0]=new TextToSpeech(ctx, status->{
+                holder[0]=new TextToSpeech(ctx.getApplicationContext(), status->{
                     if(status==TextToSpeech.SUCCESS){
                         try{
-                            holder[0].setLanguage(new Locale("ru","RU"));
+                            Locale ru=new Locale("ru","RU");
+                            int res=holder[0].setLanguage(ru);
+                            if(res==TextToSpeech.LANG_MISSING_DATA || res==TextToSpeech.LANG_NOT_SUPPORTED){
+                                holder[0].setLanguage(Locale.getDefault());
+                            }
                             holder[0].setSpeechRate(0.9f);
                             holder[0].speak(ttsText, TextToSpeech.QUEUE_FLUSH, null, "pc_nb");
+                            // держим TTS живым чтобы успел проговорить, потом гасим
+                            new Handler(Looper.getMainLooper()).postDelayed(()->{
+                                try{ holder[0].stop(); holder[0].shutdown(); }catch(Throwable ignored){}
+                            }, 5000);
                         }catch(Throwable ignored){}
                     }
                 });
