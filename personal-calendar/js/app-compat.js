@@ -126,13 +126,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         html+=`<div style="margin-top:8px;font-size:13px;color:#333">${sphereExplain[key]||''}</div></div>`;
       });
     }
-    // персональная строка про порошок как в примере 19.12
-    if(businessWindows.length===0){
-      html+=`<div style="margin-top:14px;padding:10px;background:#fafafa;border-radius:8px;font-size:13px;border:1px dashed #e6dccf">Для твоего порошка — завтра просто отдых и подготовка, а звонить — как договаривались в понедельник 21.12 или среду 23.12.</div>`;
-    } else {
-      const t=businessWindows.map(w=> fmtTime(w.start,tz)+' — '+fmtTime(w.end,tz)).join(', ');
-      html+=`<div style="margin-top:14px;padding:10px;background:#e8f5e9;border-radius:8px;font-size:13px;border:1px solid #cfe0c6">Для твоего порошка — завтра можно звонить/договариваться: <b>${t}</b></div>`;
-    }
+
     html+=`</div>`;
     detail.innerHTML=html;
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
