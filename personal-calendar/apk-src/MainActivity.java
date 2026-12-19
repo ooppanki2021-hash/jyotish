@@ -35,13 +35,21 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
 
+    private void requestNotifPermIfNeeded(){
+        try{
+            if(Build.VERSION.SDK_INT>=33){
+                // reflection чтобы компилилось на SDK 30
+                String perm=(String)Class.forName("android.Manifest$permission").getField("POST_NOTIFICATIONS").get(null);
+                java.lang.reflect.Method m=Activity.class.getMethod("requestPermissions", String[].class, int.class);
+                m.invoke(this, new Object[]{ new String[]{ perm }, 1001 });
+            }
+        }catch(Throwable ignored){}
+    }
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         createChannel();
-        if (Build.VERSION.SDK_INT >= 33) {
-
-        }
+        requestNotifPermIfNeeded();
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -124,14 +132,20 @@ public class MainActivity extends Activity {
                 // просто проверяем флаг в SharedPreferences
                 if(ctx.getSharedPreferences("pc", Context.MODE_PRIVATE).getBoolean("mute", false)) return;
             }catch(Throwable ignored){}
-            // уведомление
+            // уведомление — совместимо с API 24+
             try{
                 NotificationManager nm=(NotificationManager)ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-                android.app.Notification.Builder b=new android.app.Notification.Builder(ctx,"pc_nb")
-                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                android.app.Notification.Builder b;
+                if(Build.VERSION.SDK_INT>=26){
+                    b=new android.app.Notification.Builder(ctx,"pc_nb");
+                } else {
+                    b=new android.app.Notification.Builder(ctx);
+                }
+                b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                     .setContentTitle(label!=null?label:"Персональный календарь")
                     .setContentText(text)
-                    .setPriority(0).setAutoCancel(true);
+                    .setAutoCancel(true);
+                try{ b.setPriority(0); }catch(Throwable ignored){}
                 // tap открывает приложение
                 Intent launch=new Intent(ctx, MainActivity.class); launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 PendingIntent pi=PendingIntent.getActivity(ctx, (int)System.currentTimeMillis(), launch, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -161,10 +175,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void scheduleNB(long startMs, long endMs, String label){
             try{
                 AlarmManager am=(AlarmManager)getSystemService(Context.ALARM_SERVICE);
+                // проверка exact alarm разрешения на 12+ — через reflection чтобы компилилось на 30
+                try{
+                    if(Build.VERSION.SDK_INT>=31){
+                        Object can=(AlarmManager.class.getMethod("canScheduleExactAlarms").invoke(am));
+                        if(can instanceof Boolean && !((Boolean)can)){
+                            toast("Разреши точные будильники в настройках — пока поставлю неточно");
+                            Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("label",label);
+                            PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                            am.set(AlarmManager.RTC_WAKEUP, startMs, pi1);
+                            Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("label",label);
+                            PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                            am.set(AlarmManager.RTC_WAKEUP, endMs, pi2);
+                            return;
+                        }
+                    }
+                }catch(Throwable ignored){}
                 // start
                 Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("label",label);
                 PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, startMs, pi1);
                 // end
                 Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("label",label);
