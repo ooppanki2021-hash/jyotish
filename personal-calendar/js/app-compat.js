@@ -87,18 +87,30 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(let d=1;d<=days;d++){
       const isToday=isCurrentMonth && d===todayD;
       let col = isToday ? 'color:#fff;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 6px rgba(185,138,58,.35)' : 'color:var(--text);background:#fff;border:1px solid var(--border)';
-      // подсветка по фильтру сферы
-      let isGreen=false;
+      // подсветка по фильтру сферы + красный для совсем плохих
+      let isGreen=false, isRed=false;
+      let chkDay=null;
       if(filterSphere){
         try{
           const dayIdxF=Math.round((new Date(y,m,d)-new Date(today.getFullYear(), today.getMonth(), today.getDate()))/86400000);
-          const chk=Muhurta.dayAt(lat,lon,tz,filterSphere, dayIdxF, 30);
-          if(chk && chk.windows && chk.windows.length>0){ isGreen=true; }
+          chkDay=Muhurta.dayAt(lat,lon,tz,filterSphere, dayIdxF, 30);
+          if(chkDay && chkDay.windows && chkDay.windows.length>0){ isGreen=true; }
+          else if(chkDay){
+            const act=Muhurta.ACTIVITIES[filterSphere];
+            if(act){
+              const tBad=act.badTithi.includes(chkDay.tithiNum);
+              const nIdx=Muhurta.NAK.indexOf(chkDay.nakshatra);
+              const nBad=nIdx>=0 && act.badNak.includes(nIdx);
+              const vBad=act.badVara.includes(chkDay.vara);
+              if((tBad && nBad) || (tBad && vBad) || (nBad && vBad)){ isRed=true; }
+            }
+          }
         }catch(e){}
       }
       const nk=notesKey(y,m,d); const cnt=(loadNotes()[nk]||[]).length;
       const hasNote=cnt>0;
       if(isGreen && hasNote && !isToday) col='color:#1b5e20;background:linear-gradient(135deg,#e6f4ea 50%,#e3f2fd 50%);border:1px solid #90caf9';
+      else if(isRed && !isToday) col='color:#b71c1a;background:#ffebee;border:1px solid #ef9a9a';
       else if(isGreen && !isToday) col='color:#1b5e20;background:#e6f4ea;border:1px solid #a8d5b5';
       else if(hasNote && !isToday) col='color:#0d47a1;background:#e3f2fd;border:1px solid #90caf9';
       const badge=cnt?`<span style="position:absolute;top:2px;right:3px;background:#b5534a;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;line-height:1">${cnt}</span>`:'';
