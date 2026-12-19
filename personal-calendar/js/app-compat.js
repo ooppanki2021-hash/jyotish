@@ -33,44 +33,74 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(birthEl) birthEl.addEventListener('change', refreshOff); if(timeEl) timeEl.addEventListener('change', refreshOff);
     if(nameEl) nameEl.addEventListener('input', saveProfile);
   })();
-  // — сохранённые календари (как в совместимости)
-  var CAL_LIST_KEY='pc_calendar_list_v2';
+  // — сохранённые люди (единый список для календаря и совместимости, по отдельности)
+  var PERSON_KEY='pc_person_list_v2';
   var calSavedSel=document.getElementById('c-saved');
+  var compatSavedSel=document.getElementById('cp-saved');
   var btnCalLoad=document.getElementById('btn-cal-load');
   var btnCalDel=document.getElementById('btn-cal-del');
-  function loadCalList(){ try{ return JSON.parse(localStorage.getItem(CAL_LIST_KEY)||'[]'); }catch(e){return []} }
-  function saveCalList(l){ try{ localStorage.setItem(CAL_LIST_KEY, JSON.stringify(l)); }catch(e){} }
-  function refreshCalList(){
-    var list=loadCalList(); if(!calSavedSel) return;
-    calSavedSel.innerHTML='<option value="">— выбери —</option>';
-    list.forEach(function(it,i){ var o=document.createElement('option'); o.value=i; o.textContent=(it.name||'Без имени')+' ('+it.birth+' '+it.time+(it.city?' '+it.city:'')+')'; calSavedSel.appendChild(o); });
+  function loadPersonList(){ try{ return JSON.parse(localStorage.getItem(PERSON_KEY)||'[]'); }catch(e){return []} }
+  function savePersonList(l){ try{ localStorage.setItem(PERSON_KEY, JSON.stringify(l)); }catch(e){} }
+  function refreshPersonSelect(sel){
+    if(!sel) return;
+    var list=loadPersonList(); sel.innerHTML='<option value="">— выбери —</option>';
+    list.forEach(function(it,i){ var o=document.createElement('option'); o.value=i; o.textContent=(it.name||'Без имени')+' ('+it.birth+(it.city?' '+it.city:'')+')'; sel.appendChild(o); });
   }
-  refreshCalList();
-  function saveCalCurrent(){
-    var it={name:nameEl? nameEl.value:'', birth:birthEl.value, time:timeEl.value, city:document.getElementById('c-city')?document.getElementById('c-city').value:'', cityData:mainCity};
-    if(!it.birth) return;
-    var list=loadCalList();
-    if(!list.some(function(x){ return x.birth===it.birth&&x.time===it.time&&x.city===it.city&&x.name===it.name; })){
-      list.push(it); if(list.length>20) list.shift(); saveCalList(list); refreshCalList();
+  function savePerson(name, birth, time, city, cityData){
+    if(!birth) return;
+    var list=loadPersonList();
+    if(!list.some(function(x){ return x.birth===birth && x.time===time && x.city===city && x.name===name; })){
+      list.push({name:name, birth:birth, time:time, city:city, cityData:cityData});
+      if(list.length>30) list.shift(); savePersonList(list); refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
     }
   }
+  // миграция старых ключей
+  (function migrateOld(){
+    try{
+      var oldCal=JSON.parse(localStorage.getItem('pc_calendar_list_v2')||'[]');
+      var oldPair=JSON.parse(localStorage.getItem('pc_compat_list_v2')||'[]');
+      var cur=loadPersonList(); var changed=false;
+      oldCal.forEach(function(it){ if(it.birth && !cur.some(function(x){return x.birth===it.birth&&x.name===it.name;})){ cur.push({name:it.name||'',birth:it.birth,time:it.time||'12:00',city:it.city||'',cityData:it.cityData||null}); changed=true; }});
+      oldPair.forEach(function(pr){ if(pr.b1){ if(!cur.some(function(x){return x.birth===pr.b1&&x.name===pr.n1;})) {cur.push({name:pr.n1||'',birth:pr.b1,time:pr.t1||'12:00',city:pr.c1||'',cityData:pr.city1||null}); changed=true;} } if(pr.b2){ if(!cur.some(function(x){return x.birth===pr.b2&&x.name===pr.n2;})) {cur.push({name:pr.n2||'',birth:pr.b2,time:pr.t2||'12:00',city:pr.c2||'',cityData:pr.city2||null}); changed=true;} }});
+      if(changed){ savePersonList(cur); }
+      if(oldCal.length) localStorage.removeItem('pc_calendar_list_v2');
+      if(oldPair.length) localStorage.removeItem('pc_compat_list_v2');
+      var _cl=localStorage.getItem('pc_compat_list'); if(_cl&&_cl.includes('1984')) try{localStorage.removeItem('pc_compat_list');}catch(e){}
+    }catch(e){}
+  })();
+  refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
+  function saveCalCurrent(){
+    var n=nameEl? nameEl.value:''; var cEl=document.getElementById('c-city'); var c=cEl?cEl.value:''; savePerson(n, birthEl.value, timeEl.value, c, mainCity);
+  }
   if(btnCalLoad) btnCalLoad.addEventListener('click', function(){
-    var list=loadCalList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
+    var list=loadPersonList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
     var it=list[idx]; if(nameEl) nameEl.value=it.name||''; birthEl.value=it.birth||''; timeEl.value=it.time||'12:00'; var cEl=document.getElementById('c-city'); if(cEl) cEl.value=it.city||''; if(it.cityData){ mainCity=it.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } saveProfile();
   });
   if(btnCalDel) btnCalDel.addEventListener('click', function(){
-    var list=loadCalList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
-    list.splice(parseInt(idx,10),1); saveCalList(list); refreshCalList();
+    var list=loadPersonList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
+    list.splice(parseInt(idx,10),1); savePersonList(list); refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
   });
-  // — имя подтягивается в совместимость/периоды
+  // — имя и карта из календаря подтягиваются в совместимость (Она)
   function syncNameToCompat(){
     try{
-      const n=nameEl? nameEl.value : '';
-      const b=birthEl? birthEl.value : '';
-      const t=timeEl? timeEl.value : '';
-      const c=document.getElementById('c-city')? document.getElementById('c-city').value : '';
-      if(n&&!document.getElementById('cp1-birth').value){ /* оставляем совместимость пустой, но подсказка */ }
-      // периоды берут напрямую из mainCity/nameEl при рендере
+      var n=nameEl? nameEl.value : '';
+      var b=birthEl? birthEl.value : '';
+      var t=timeEl? timeEl.value : '';
+      var cEl=document.getElementById('c-city'); var c=cEl? cEl.value : '';
+      var cp1n=document.getElementById('cp1-name');
+      var cp1b=document.getElementById('cp1-birth');
+      var cp1t=document.getElementById('cp1-time');
+      var cp1c=document.getElementById('cp1-city');
+      if(cp1n && n && !cp1n.value) cp1n.value=n;
+      if(cp1b && b && !cp1b.value) cp1b.value=b;
+      if(cp1t && t && !cp1t.value) cp1t.value=t;
+      if(cp1c && c && !cp1c.value) cp1c.value=c;
+      if(mainCity && mainCity.lat){
+        if(!cp1City.lat || !cp1City.label){
+          // копируем город из главного календаря если у совместимости пусто
+          if(!cp1c.value || cp1c.value===c) cp1City={lat:mainCity.lat,lon:mainCity.lon,tz:mainCity.tz,offset:mainCity.offset,label:mainCity.label};
+        }
+      }
     }catch(e){}
   }
   var _ct=document.querySelector('[data-tab=\"compat\"]'); if(_ct) _ct.addEventListener('click', syncNameToCompat);
@@ -600,12 +630,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   renderGrid(2026,11);
 
   // ===== Совместимость =====
-  try{ var _cl=localStorage.getItem('pc_compat_list'); if(_cl&&_cl.includes('1984')) localStorage.removeItem('pc_compat_list'); }catch(e){}
-  const COMPAT_LIST_KEY='pc_compat_list_v2';
   const btnCompat=document.getElementById('btn-compat');
   const compatOut=document.getElementById('compat-out');
-  const compatSavedSel=document.getElementById('cp-saved');
-  const btnCompatLoad=document.getElementById('btn-compat-load');
+  const btnCompatLoadOna=document.getElementById('btn-compat-load-ona');
+  const btnCompatLoadOn=document.getElementById('btn-compat-load-on');
   const btnCompatDel=document.getElementById('btn-compat-del');
   // — города для совместимости
   let cp1City={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''}, cp2City={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''};
@@ -628,28 +656,28 @@ document.addEventListener('DOMContentLoaded',()=>{
     const c=city||{lat:43.02,lon:44.68,offset:3};
     return {y,m,d,hh,mm,tz:c.offset!=null?c.offset:3,lat:c.lat,lon:c.lon};
   }
-  function loadCompatList(){ try{ return JSON.parse(localStorage.getItem(COMPAT_LIST_KEY)||'[]'); }catch(e){return []} }
-  function saveCompatList(list){ try{ localStorage.setItem(COMPAT_LIST_KEY, JSON.stringify(list)); }catch(e){} }
-  function refreshCompatList(){
-    const list=loadCompatList(); compatSavedSel.innerHTML='<option value="">— выбери —</option>';
-    list.forEach((it,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=(it.n1||'Она')+' + '+(it.n2||'Он')+' ('+it.b1+'/'+it.b2+')'; compatSavedSel.appendChild(o); });
-  }
-  refreshCompatList();
   function saveCompat(){
-    const it={n1:(function(){var e=document.getElementById('cp1-name'); return e?e.value:'Она';})(), b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, c1:document.getElementById('cp1-city').value, n2:(function(){var e=document.getElementById('cp2-name'); return e?e.value:'Он';})(), b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value, c2:document.getElementById('cp2-city').value, city1:cp1City, city2:cp2City};
-    if(!it.b1||!it.b2) return;
-    const list=loadCompatList();
-    if(!list.some(x=> x.b1===it.b1 && x.b2===it.b2 && x.t1===it.t1 && x.t2===it.t2 && x.c1===it.c1 && x.c2===it.c2)){
-      list.push(it); if(list.length>20) list.shift(); saveCompatList(list); refreshCompatList();
+    var n1El=document.getElementById('cp1-name'), n2El=document.getElementById('cp2-name');
+    var n1=n1El? n1El.value : '', n2=n2El? n2El.value : '';
+    var b1=document.getElementById('cp1-birth').value, t1=document.getElementById('cp1-time').value, c1=document.getElementById('cp1-city').value;
+    var b2=document.getElementById('cp2-birth').value, t2=document.getElementById('cp2-time').value, c2=document.getElementById('cp2-city').value;
+    if(b1) savePerson(n1, b1, t1, c1, cp1City);
+    if(b2) savePerson(n2, b2, t2, c2, cp2City);
+  }
+  function loadPersonTo(side){
+    var list=loadPersonList(); var idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
+    var it=list[idx];
+    if(side==='ona'){
+      var nEl=document.getElementById('cp1-name'); if(nEl) nEl.value=it.name||''; document.getElementById('cp1-birth').value=it.birth||''; document.getElementById('cp1-time').value=it.time||'12:00'; document.getElementById('cp1-city').value=it.city||''; if(it.cityData) cp1City=it.cityData;
+    } else {
+      var nEl2=document.getElementById('cp2-name'); if(nEl2) nEl2.value=it.name||''; document.getElementById('cp2-birth').value=it.birth||''; document.getElementById('cp2-time').value=it.time||'12:00'; document.getElementById('cp2-city').value=it.city||''; if(it.cityData) cp2City=it.cityData;
     }
   }
-  if(btnCompatLoad) btnCompatLoad.addEventListener('click',function(){
-    const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
-    const it=list[idx]; const n1el=document.getElementById('cp1-name'); if(n1el) n1el.value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp1-city').value=it.c1||''; const n2el=document.getElementById('cp2-name'); if(n2el) n2el.value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00'; document.getElementById('cp2-city').value=it.c2||''; if(it.city1) cp1City=it.city1; if(it.city2) cp2City=it.city2;
-  });
+  if(btnCompatLoadOna) btnCompatLoadOna.addEventListener('click', function(){ loadPersonTo('ona'); });
+  if(btnCompatLoadOn) btnCompatLoadOn.addEventListener('click', function(){ loadPersonTo('on'); });
   if(btnCompatDel) btnCompatDel.addEventListener('click',function(){
-    const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
-    list.splice(parseInt(idx,10),1); saveCompatList(list); refreshCompatList();
+    var list=loadPersonList(); var idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
+    list.splice(parseInt(idx,10),1); savePersonList(list); refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
   });
   function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
   if(btnCompat) btnCompat.addEventListener('click',function(){
@@ -662,17 +690,58 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{
       const c1=Jyotish.computeChart(p1);
       const c2=Jyotish.computeChart(p2);
-      const res=Compat.ashtakoota(c1,c2,n1,n2);
-      let html=`<div style="font-size:12px;color:#666;margin-bottom:6px">${n1} + ${n2}</div>`;
-      html+=`<div style="font-weight:700;margin-bottom:8px">Итог: ${res.total.toFixed(1)} / 36 — ${res.verdict}</div>`;
-      html+='<div style="display:grid;gap:6px">';
-      res.kutas.forEach(k=>{
-        const color=k.score>=k.max*0.6?'green':(k.score===0?'#b00':'#b58900');
-        html+=`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:4px 0"><span>${k.name} (${k.max})<br><small style="color:#666">${k.detail}</small></span><span style="color:${color};font-weight:600">${k.score.toFixed(1)}</span></div>`;
-      });
-      html+='</div>';
-      html+=`<div style="margin-top:10px;font-size:13px;color:#444">Луна: она — ${c1.planets.Moon.sign} ${c1.planets.Moon.nakshatra}, он — ${c2.planets.Moon.sign} ${c2.planets.Moon.nakshatra}</div>`;
-      compatOut.innerHTML=html;
+      var story=null; try{ if(window.CompatStory) story=CompatStory.analyze(c1,c2,n1,n2); }catch(e){}
+      if(story){
+        var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+        let html=`<div style="font-size:12px;color:#666;margin-bottom:6px">${esc(n1)} + ${esc(n2)}</div>`;
+        html+='<div style="background:#fffdf9;border:1px solid #e6dccf;border-radius:12px;padding:12px;margin-bottom:10px"><b>Классика: '+story.kootaTotal+' / 36</b> — '+esc(story.kootaVerdict)+'</div>';
+        story.intro.forEach(function(p){ html+='<p style="font-size:13px;line-height:1.5;color:#444">'+p+'</p>'; });
+        html+='<div style="margin:12px 0;font-size:13px;color:#333"><b>Общая совместимость: '+story.total.score+' / 10</b> — '+esc(story.total.verdict)+'<br><span style="font-size:12px;color:#666">Опоры: '+esc(story.total.strengths.join(' · '))+'<br>Зоны риска: '+esc(story.total.weak.join(' · '))+'</span></div>';
+        function pCls(x){ return x<3.5?'#c0392b':(x<5?'#e67e22':(x<6.5?'#b58900':(x<8?'#2e8b57':'#1a6b3c'))); }
+        story.spheres.forEach(function(s,i){
+          var pct=Math.round(s.score*10);
+          html+='<details style="margin:8px 0;background:#fff;border:1px solid #e6dccf;border-radius:10px;overflow:hidden"><summary style="display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none">';
+          html+='<span style="font-size:16px">'+s.emoji+'</span><span style="flex:1;font-weight:600;font-size:13px">'+esc(s.name)+'</span>';
+          html+='<span style="background:#f3ede6;border-radius:6px;padding:2px 6px;font-size:12px;min-width:36px;text-align:center;color:'+pCls(s.score)+'">'+s.score+'/10</span>';
+          html+='<span style="font-size:12px;color:'+pCls(s.score)+'">'+esc(s.verdict)+'</span>';
+          html+='</summary>';
+          html+='<div style="padding:12px;border-top:1px solid #eee;background:#fffdf9">';
+          // три числа
+          html+='<div style="display:flex;gap:8px;margin-bottom:10px;text-align:center">';
+          html+='<div style="flex:1;background:#fff;border:1px solid #e6dccf;border-radius:8px;padding:8px"><div style="font-size:11px;color:#888">'+esc(n1)+'</div><div style="font-size:18px;font-weight:700;color:'+pCls(s.personal[0].score)+'">'+s.personal[0].score+'</div><div style="font-size:11px;color:#666">'+esc(s.personal[0].note)+'</div></div>';
+          html+='<div style="flex:1;background:#fff;border:1px solid #e6dccf;border-radius:8px;padding:8px"><div style="font-size:11px;color:#888">'+esc(n2)+'</div><div style="font-size:18px;font-weight:700;color:'+pCls(s.personal[1].score)+'">'+s.personal[1].score+'</div><div style="font-size:11px;color:#666">'+esc(s.personal[1].note)+'</div></div>';
+          html+='<div style="flex:1;background:#fef9e7;border:1px solid #e6b800;border-radius:8px;padding:8px"><div style="font-size:11px;color:#888">Вместе</div><div style="font-size:18px;font-weight:700;color:'+pCls(s.score)+'">'+s.score+'</div><div style="font-size:11px;color:#666">'+esc(s.verdictNote)+'</div></div>';
+          html+='</div>';
+          html+='<div style="font-size:13px;line-height:1.5;margin-bottom:10px">'+esc(s.story)+'</div>';
+          // что нужно от партнёра
+          s.need.forEach(function(need){
+            html+='<div style="background:#fff;border:1px solid #e6dccf;border-radius:8px;padding:10px;margin-bottom:8px">';
+            html+='<div style="font-size:13px;font-weight:600;margin-bottom:4px">🎯 Какой партнёр нужен: '+esc(need.person)+'</div>';
+            html+='<div style="font-size:13px">Что нужно от партнёра: '+esc(need.needText)+' Нужный уровень: <b>'+need.level+'+ из 10</b>.</div>';
+            html+='<div style="font-size:13px;margin-top:6px"><b>Идеальный вариант:</b><ul style="margin:4px 0 4px 18px">'+need.ideal.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul></div>';
+            html+='<div style="font-size:13px;padding:6px;background:'+(need.enough?'#e8f8e8':'#ffeaea')+';border-radius:6px"><b>Чего не хватает ('+esc(need.target)+'):</b> '+esc(need.summary);
+            if(need.weak&&need.weak.length) html+='<ul style="margin:4px 0 0 16px">'+need.weak.map(function(w){return '<li>'+esc(w)+'</li>';}).join('')+'</ul>';
+            html+='</div></div>';
+          });
+          if(s.pros&&s.pros.length) html+='<div style="font-size:12px;color:#2e7d32;background:#eaf6ec;border-radius:6px;padding:8px;margin-bottom:6px"><b>✅ Где легко:</b><ul style="margin:4px 0 0 16px">'+s.pros.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+          if(s.cons&&s.cons.length) html+='<div style="font-size:12px;color:#8a4a00;background:#ffeaea;border-radius:6px;padding:8px;margin-bottom:6px"><b>⛔ Где сложно:</b><ul style="margin:4px 0 0 16px">'+s.cons.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+          if(s.risks&&s.risks.length) html+='<div style="font-size:12px;color:#666;background:#fff3cd;border-radius:6px;padding:8px;margin-bottom:6px"><b>⚠️ Риски:</b><ul style="margin:4px 0 0 16px">'+s.risks.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+          html+='<div style="font-size:13px;background:#eef4ff;border-radius:6px;padding:8px">✅ <b>Что делать паре:</b> '+esc(s.action)+'</div>';
+          html+='<details style="margin-top:8px"><summary style="font-size:12px;color:#888;cursor:pointer">Из чего сложился балл</summary><ul style="font-size:12px;color:#666;margin:6px 0 0 16px">'+s.factors.map(function(f){return '<li>'+(f.d>0?'+':'')+f.d+' — '+esc(f.t)+'</li>';}).join('')+'</ul></details>';
+          html+='</div></details>';
+        });
+        html+='<div style="margin-top:14px;background:#fffdf9;border:1px solid #e6dccf;border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:700;color:'+pCls(story.total.score)+'">'+story.total.score+' / 10</div><div style="font-size:14px;font-weight:600">'+esc(story.total.verdict)+'</div><div style="font-size:12px;color:#666;margin-top:6px">💪 Опоры: '+esc(story.total.strengths.join(' · '))+'<br>⚠️ Зоны риска: '+esc(story.total.weak.join(' · '))+'</div></div>';
+        compatOut.innerHTML=html;
+      } else {
+        const res=Compat.ashtakoota(c1,c2,n1,n2);
+        let html=`<div style="font-size:12px;color:#666;margin-bottom:6px">${n1} + ${n2}</div>`;
+        html+=`<div style="font-weight:700;margin-bottom:8px">Итог: ${res.total.toFixed(1)} / 36 — ${res.verdict}</div>`;
+        html+='<div style="display:grid;gap:6px">';
+        res.kutas.forEach(k=>{ const color=k.score>=k.max*0.6?'green':(k.score===0?'#b00':'#b58900'); html+=`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:4px 0"><span>${k.name} (${k.max})<br><small style="color:#666">${k.detail}</small></span><span style="color:${color};font-weight:600">${k.score.toFixed(1)}</span></div>`; });
+        html+='</div>';
+        html+=`<div style="margin-top:10px;font-size:13px;color:#444">Луна: она — ${c1.planets.Moon.sign} ${c1.planets.Moon.nakshatra}, он — ${c2.planets.Moon.sign} ${c2.planets.Moon.nakshatra}</div>`;
+        compatOut.innerHTML=html;
+      }
     }catch(e){ compatOut.innerHTML='<span style="color:red">Ошибка: '+e.message+'</span>'; }
   });
 
