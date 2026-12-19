@@ -80,6 +80,47 @@ document.addEventListener('DOMContentLoaded',()=>{
     var list=loadPersonList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
     list.splice(parseInt(idx,10),1); savePersonList(list); refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
   });
+  // — тап по полю Имя → выбрать из сохранённых (если не хочешь — просто вводишь)
+  (function(){
+    var picker=null;
+    function hidePicker(){ if(picker){ picker.remove(); picker=null; } }
+    function showPicker(inputEl, side){
+      hidePicker();
+      var list=loadPersonList(); if(!list.length) return;
+      picker=document.createElement('div');
+      picker.style.position='absolute'; picker.style.left='0'; picker.style.right='0'; picker.style.top='100%';
+      picker.style.background='#fff'; picker.style.border='1px solid #e6dccf'; picker.style.borderRadius='10px';
+      picker.style.boxShadow='0 6px 18px rgba(0,0,0,0.12)'; picker.style.zIndex='99'; picker.style.maxHeight='180px'; picker.style.overflowY='auto';
+      picker.style.marginTop='4px';
+      var title=document.createElement('div'); title.textContent='Выбрать из сохранённых'; title.style.fontSize='12px'; title.style.color='#888'; title.style.padding='6px 10px'; title.style.borderBottom='1px solid #eee';
+      picker.appendChild(title);
+      list.forEach(function(it, i){
+        var row=document.createElement('div'); row.style.padding='8px 10px'; row.style.cursor='pointer'; row.style.fontSize='13px'; row.style.borderBottom='1px solid #f3ede6';
+        row.textContent=(it.name||'Без имени')+' · '+it.birth+(it.city?' · '+it.city:'');
+        row.addEventListener('click', function(e){
+          e.stopPropagation();
+          if(side==='main'){
+            if(nameEl) nameEl.value=it.name||''; birthEl.value=it.birth||''; timeEl.value=it.time||'12:00'; var cEl2=document.getElementById('c-city'); if(cEl2) cEl2.value=it.city||''; if(it.cityData){ mainCity=it.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } saveProfile();
+          } else if(side==='ona'){
+            var nEl=document.getElementById('cp1-name'); if(nEl) nEl.value=it.name||''; document.getElementById('cp1-birth').value=it.birth||''; document.getElementById('cp1-time').value=it.time||'12:00'; document.getElementById('cp1-city').value=it.city||''; if(it.cityData) cp1City=it.cityData;
+          } else if(side==='on'){
+            var nEl2=document.getElementById('cp2-name'); if(nEl2) nEl2.value=it.name||''; document.getElementById('cp2-birth').value=it.birth||''; document.getElementById('cp2-time').value=it.time||'12:00'; document.getElementById('cp2-city').value=it.city||''; if(it.cityData) cp2City=it.cityData;
+          }
+          hidePicker();
+        });
+        picker.appendChild(row);
+      });
+      var wrap=inputEl.parentElement; if(!wrap.style.position) wrap.style.position='relative';
+      wrap.appendChild(picker);
+    }
+    function attach(inputId, side){
+      var el=document.getElementById(inputId); if(!el) return;
+      el.addEventListener('focus', function(){ showPicker(el, side); });
+      el.addEventListener('click', function(){ showPicker(el, side); });
+    }
+    attach('c-name','main'); attach('cp1-name','ona'); attach('cp2-name','on');
+    document.addEventListener('click', function(e){ if(picker && !picker.contains(e.target) && e.target.id!=='c-name' && e.target.id!=='cp1-name' && e.target.id!=='cp2-name') hidePicker(); });
+  })();
   // — имя и карта из календаря подтягиваются в совместимость (Она)
   function syncNameToCompat(){
     try{
