@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       else if(isGreen && !isToday) col='color:#1b5e20;background:#e6f4ea;border:1px solid #a8d5b5';
       else if(hasNote && !isToday) col='color:#0d47a1;background:#e3f2fd;border:1px solid #90caf9';
       const badge=cnt?`<span style="position:absolute;top:2px;right:3px;background:#b5534a;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;line-height:1">${cnt}</span>`:'';
-      html+=`<div data-day="${d}" style="position:relative;border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}${badge}</div>`;
+      html+=`<div data-day="${d}" style="position:relative;border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}">${d}${badge}</div>`;
     }
     html+='</div></div><div id="day-detail" style="margin-top:14px"></div>';
 
