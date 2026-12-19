@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const today=new Date(); const isCurrentMonth = y===today.getFullYear() && m===today.getMonth();
     const todayD=today.getDate();
     // красивая шапка месяца
-    let html='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04)"><button class="btn small" id="prevM" style="min-width:36px">◀</button><div style="text-align:center"><div style="font-weight:800;font-size:16px;letter-spacing:.3px">'+MONTHS[m]+' '+y+'</div><div style="font-size:11px;color:#8a8075;letter-spacing:.6px;text-transform:uppercase">выбери день</div></div><button class="btn small" id="nextM" style="min-width:36px">▶</button></div>';
+    let html='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative"><button class="btn small" id="prevM" style="min-width:36px">◀</button><div style="text-align:center;cursor:pointer" id="year-trigger"><div style="font-weight:800;font-size:16px;letter-spacing:.3px">'+MONTHS[m]+' <span style="border-bottom:1px dashed var(--accent);padding-bottom:1px">'+y+'</span></div><div style="font-size:11px;color:#8a8075;letter-spacing:.6px;text-transform:uppercase">выбери день · нажми на год</div></div><button class="btn small" id="nextM" style="min-width:36px">▶</button><div id="year-wheel" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:220px;overflow-y:auto;z-index:10;width:120px;text-align:center"></div></div>';
     // сетка с weekdays
     html+='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)">';
     html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.4px;color:#8a8075;text-transform:uppercase;margin-bottom:8px"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div style="color:#b5534a">Сб</div><div style="color:#b5534a">Вс</div></div>';
@@ -69,8 +69,30 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     document.getElementById('prevM').onclick=()=>renderGrid(m===0? (y-1):y, m===0?11:m-1);
     document.getElementById('nextM').onclick=()=>renderGrid(m===11? (y+1):y, m===11?0:m+1);
-    document.getElementById('goPrevYear').onclick=()=>renderGrid(y-1,m);
-    document.getElementById('goNextYear').onclick=()=>renderGrid(y+1,m);
+    // колесо года
+    const wheel=document.getElementById('year-wheel');
+    const trigger=document.getElementById('year-trigger');
+    if(wheel && trigger){
+      wheel.innerHTML='';
+      for(let yy=2026; yy<=2076; yy++){
+        const d=document.createElement('div');
+        d.textContent=yy;
+        d.style.padding='8px 0';
+        d.style.cursor='pointer';
+        d.style.fontWeight= yy===y?'800':'400';
+        d.style.background= yy===y?'var(--gold-soft)':'transparent';
+        d.style.borderBottom='1px solid var(--border)';
+        d.onclick=()=>{ wheel.style.display='none'; renderGrid(yy,m); };
+        wheel.appendChild(d);
+      }
+      trigger.onclick=()=>{
+        wheel.style.display= wheel.style.display==='none'?'block':'none';
+        if(wheel.style.display==='block') wheel.scrollTop=0;
+      };
+      document.addEventListener('click',function handler(e){
+        if(!wheel.contains(e.target) && !trigger.contains(e.target)){ wheel.style.display='none'; document.removeEventListener('click', handler); }
+      });
+    }
   }
   function showDay(y,m,d){
     const detail=document.getElementById('day-detail');
