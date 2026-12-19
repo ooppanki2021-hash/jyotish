@@ -34,6 +34,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(filterSphere) sel.value=filterSphere;
     }
   }
+  // режим профи/почти/дед — глобально для showDay и селекта
+  const MODE_KEY='pc_mode_v1';
+  function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'ded'; }catch(e){ return 'ded'; } }
+  let currentMode=getMode();
+  let lastDay=null;
   let currentY=2026, currentM=11; // декабрь 2026
   const lat=43.02, lon=44.68, tz=3;
   // — группы: первые 7 — ★ Классика, остальные раскиданы по логическим блокам
@@ -186,6 +191,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   function showDay(y,m,d){
+    lastDay={y,m,d};
     const detail=document.getElementById('day-detail');
     const dayIdx = Math.round((new Date(y,m,d)-new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()))/86400000);
     const WEEKDAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
@@ -203,10 +209,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const n = tithiNum<=15 ? tithiNum : tithiNum-15;
       subHead = `${growth} ${n}-й день, стоянка ${nakStr} — день тихий.`;
     }
-    // собрать по сферам
-    const MODE_KEY='pc_mode_v1';
-    function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'profi'; }catch(e){ return 'profi'; } }
-    let currentMode=getMode();
+    // собрать по сферам — currentMode берём глобальный (дед по умолчанию)
     const sphereNames={business:'бизнеса',education:'учебы',health:'здоровья',finance:'денег',travel:'поездок',property:'недвижки / переезда / дома',general:'общего',emotions:'психотерапии',relations:'отношений',habit:'привычки',haircut_money:'стрижки на деньги',spend_self:'трат на себя',friends:'встречи с друзьями',income_source:'источника дохода',sport:'спорта',meditation:'медитации / книг',wedding:'свадьбы',dentist:'стоматолога',cosmetologist:'косметолога',surgery:'операции'};
     const sphereExplain={
       property:'Это про квартиру, перестановку, уборку, обустройство дома, покупку для дома. Вот там завтра гладко.',
@@ -442,12 +445,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   // режим профи/почти/дед
   const modeSel=document.getElementById('mode-select');
-  if(modeSel){ modeSel.value=currentMode; modeSel.addEventListener('change',()=>{ currentMode=modeSel.value; try{ localStorage.setItem(MODE_KEY, currentMode);}catch(e){} // перерисовать открытый день если есть
-    const dd=document.getElementById('day-detail'); if(dd && dd.innerHTML.trim()){ // пробуем перерисовать последний открытый день
-      // найдём заголовок дня
-      const head=dd.querySelector('.card div'); if(head){ /* просто оставим — при след. тапе применится */ }
-    }
-  }); }
+  if(modeSel){ modeSel.value=currentMode; modeSel.addEventListener('change',()=>{ currentMode=modeSel.value; try{ localStorage.setItem(MODE_KEY, currentMode);}catch(e){} if(lastDay) showDay(lastDay.y,lastDay.m,lastDay.d); }); }
   // mute
   const muteBtn=document.getElementById('mute-btn');
   function refreshMute(){ const m=localStorage.getItem('pc_mute')==='1'; if(muteBtn) muteBtn.textContent=m?'🔕':'🔔'; try{ if(window.AndroidSave) window.AndroidSave.setMute(m); }catch(e){} }
