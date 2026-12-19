@@ -72,14 +72,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function saveCalCurrent(){
     var n=nameEl? nameEl.value:''; var cEl=document.getElementById('c-city'); var c=cEl?cEl.value:''; savePerson(n, birthEl.value, timeEl.value, c, mainCity);
   }
-  if(btnCalLoad) btnCalLoad.addEventListener('click', function(){
-    var list=loadPersonList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
-    var it=list[idx]; if(nameEl) nameEl.value=it.name||''; birthEl.value=it.birth||''; timeEl.value=it.time||'12:00'; var cEl=document.getElementById('c-city'); if(cEl) cEl.value=it.city||''; if(it.cityData){ mainCity=it.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } saveProfile();
-  });
-  if(btnCalDel) btnCalDel.addEventListener('click', function(){
-    var list=loadPersonList(); var idx=calSavedSel.value; if(idx===''||!list[idx]) return;
-    list.splice(parseInt(idx,10),1); savePersonList(list); refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
-  });
+
   // — тап по полю Имя → выбрать из сохранённых (если не хочешь — просто вводишь)
   (function(){
     var picker=null;
@@ -95,9 +88,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       var title=document.createElement('div'); title.textContent='Выбрать из сохранённых'; title.style.fontSize='12px'; title.style.color='#888'; title.style.padding='6px 10px'; title.style.borderBottom='1px solid #eee';
       picker.appendChild(title);
       list.forEach(function(it, i){
-        var row=document.createElement('div'); row.style.padding='8px 10px'; row.style.cursor='pointer'; row.style.fontSize='13px'; row.style.borderBottom='1px solid #f3ede6';
-        row.textContent=(it.name||'Без имени')+' · '+it.birth+(it.city?' · '+it.city:'');
-        row.addEventListener('click', function(e){
+        var row=document.createElement('div'); row.style.display='flex'; row.style.alignItems='center'; row.style.gap='6px'; row.style.padding='8px 10px'; row.style.cursor='pointer'; row.style.fontSize='13px'; row.style.borderBottom='1px solid #f3ede6';
+        var txt=document.createElement('span'); txt.style.flex='1'; txt.textContent=(it.name||'Без имени')+' · '+it.birth+(it.city?' · '+it.city:'');
+        txt.addEventListener('click', function(e){
           e.stopPropagation();
           if(side==='main'){
             if(nameEl) nameEl.value=it.name||''; birthEl.value=it.birth||''; timeEl.value=it.time||'12:00'; var cEl2=document.getElementById('c-city'); if(cEl2) cEl2.value=it.city||''; if(it.cityData){ mainCity=it.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } saveProfile();
@@ -108,6 +101,12 @@ document.addEventListener('DOMContentLoaded',()=>{
           }
           hidePicker();
         });
+        var del=document.createElement('span'); del.textContent='✕'; del.style.padding='2px 6px'; del.style.color='#a00'; del.style.fontSize='14px'; del.style.cursor='pointer';
+        del.addEventListener('click', function(e){
+          e.stopPropagation();
+          var cur=loadPersonList(); cur.splice(i,1); savePersonList(cur); hidePicker(); showPicker(inputEl, side);
+        });
+        row.appendChild(txt); row.appendChild(del);
         picker.appendChild(row);
       });
       var wrap=inputEl.parentElement; if(!wrap.style.position) wrap.style.position='relative';
@@ -148,10 +147,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   let filterSphere=null;
   function hideInputs(){
     document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none');
-    var sr=document.getElementById('cal-saved-row'); if(sr) sr.style.display='none';
     if(!document.getElementById('btn-edit-bar')){
       const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='6px'; bar.style.padding='4px'; bar.style.background='transparent'; bar.style.maxWidth='280px';
-      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); var sr=document.getElementById('cal-saved-row'); if(sr) sr.style.display='flex'; bar.remove(); };
+      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); bar.remove(); };
       const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
       // — optgroup по GROUP_DEFS, первые 7 Классика выделены
       sel.innerHTML='<option value=\"\">Найти</option>'+GROUP_DEFS.map(g=>`<optgroup label=\"${g.label}\">`+g.keys.map(k=>{const a=activities.find(x=>x.key===k); return a? `<option value=\"${a.key}\">${a.label}</option>`:'';}).join('')+'</optgroup>').join('');
