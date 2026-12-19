@@ -124,8 +124,10 @@ public class MainActivity extends Activity {
         @Override
         public void onReceive(Context ctx, Intent intent){
             String text=intent.getStringExtra("text");
+            String voice=intent.getStringExtra("voice");
             String label=intent.getStringExtra("label");
             if(text==null) text="пора поделать";
+            if(voice==null) voice=text;
             // проверка mute
             try{
                 // читаем из SharedPreferences WebView localStorage нет, читаем через файл настроек
@@ -152,9 +154,9 @@ public class MainActivity extends Activity {
                 b.setContentIntent(pi);
                 nm.notify((int)System.currentTimeMillis(), b.build());
             }catch(Throwable ignored){}
-            // озвучка
+            // озвучка — голосом как просила
             try{
-                final String ttsText=text;
+                final String ttsText=voice;
                 final TextToSpeech[] holder=new TextToSpeech[1];
                 holder[0]=new TextToSpeech(ctx, status->{
                     if(status==TextToSpeech.SUCCESS){
@@ -181,22 +183,22 @@ public class MainActivity extends Activity {
                         Object can=(AlarmManager.class.getMethod("canScheduleExactAlarms").invoke(am));
                         if(can instanceof Boolean && !((Boolean)can)){
                             toast("Разреши точные будильники в настройках — пока поставлю неточно");
-                            Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("label",label);
+                            Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("voice","пора поделать"); i1.putExtra("label",label);
                             PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                             am.set(AlarmManager.RTC_WAKEUP, startMs, pi1);
-                            Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("label",label);
+                            Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("voice","время прошло"); i2.putExtra("label",label);
                             PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                             am.set(AlarmManager.RTC_WAKEUP, endMs, pi2);
                             return;
                         }
                     }
                 }catch(Throwable ignored){}
-                // start
-                Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("label",label);
+                // start — голосом "пора поделать", в уведомлении видно что делать
+                Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("voice","пора поделать"); i1.putExtra("label",label);
                 PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, startMs, pi1);
-                // end
-                Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("label",label);
+                // end — голосом "время прошло"
+                Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("voice","время прошло"); i2.putExtra("label",label);
                 PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, pi2);
                 toast("Напоминания поставлены: начало и конец");
