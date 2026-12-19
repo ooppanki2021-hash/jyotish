@@ -77,9 +77,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   let filterSphere=null;
   function hideInputs(){
     document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none');
+    var sr=document.getElementById('cal-saved-row'); if(sr) sr.style.display='none';
     if(!document.getElementById('btn-edit-bar')){
       const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='6px'; bar.style.padding='4px'; bar.style.background='transparent'; bar.style.maxWidth='280px';
-      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); bar.remove(); };
+      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); var sr=document.getElementById('cal-saved-row'); if(sr) sr.style.display='flex'; bar.remove(); };
       const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
       // — optgroup по GROUP_DEFS, первые 7 Классика выделены
       sel.innerHTML='<option value=\"\">Найти</option>'+GROUP_DEFS.map(g=>`<optgroup label=\"${g.label}\">`+g.keys.map(k=>{const a=activities.find(x=>x.key===k); return a? `<option value=\"${a.key}\">${a.label}</option>`:'';}).join('')+'</optgroup>').join('');

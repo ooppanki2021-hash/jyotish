@@ -27,7 +27,7 @@
       <label>Ваша дата рождения <input type="date" id="c-birth"></label>
       <label>Время <input type="time" id="c-time" value="12:00"></label>
       <label>Место рождения <input type="text" id="c-city" placeholder="Город"></label>
-      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="flex:1;min-width:200px">Сохранённые <select id="c-saved" style="width:100%"><option value="">— выбери —</option></select></label><button class="btn small" id="btn-cal-load">Подставить</button><button class="btn small" id="btn-cal-del">Удалить</button></div>
+      <div id="cal-saved-row" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="flex:1;min-width:200px">Сохранённые <select id="c-saved" style="width:100%"><option value="">— выбери —</option></select></label><button class="btn small" id="btn-cal-load">Подставить</button><button class="btn small" id="btn-cal-del">Удалить</button></div>
       <div class="form-actions">
         <button class="btn primary" id="btn-show">Показать календарь</button>
         <button class="btn" id="btn-pdf">📄 PDF на год</button>
@@ -40,6 +40,7 @@
       <h2>Совместимость</h2>
       <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;align-items:end">
         <div></div><div style="text-align:center;font-weight:600;font-size:13px">Она</div><div style="text-align:center;font-weight:600;font-size:13px">Он</div>
+        <div style="font-size:13px;padding:6px 0">Имя</div><div><input type="text" id="cp1-name" placeholder="Имя" style="width:100%"></div><div><input type="text" id="cp2-name" placeholder="Имя" style="width:100%"></div>
         <div style="font-size:13px;padding:6px 0">Дата</div><div><input type="date" id="cp1-birth" style="width:100%"></div><div><input type="date" id="cp2-birth" style="width:100%"></div>
         <div style="font-size:13px;padding:6px 0">Время</div><div><input type="time" id="cp1-time" style="width:100%"></div><div><input type="time" id="cp2-time" style="width:100%"></div>
         <div style="font-size:13px;padding:6px 0">Место</div><div><input type="text" id="cp1-city" placeholder="Город" style="width:100%"></div><div><input type="text" id="cp2-city" placeholder="Город" style="width:100%"></div>
