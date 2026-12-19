@@ -18,6 +18,7 @@ for d in "drawable-mdpi-v4 48" "drawable-hdpi-v4 72" "drawable-xhdpi-v4 96" "dra
 cp "$REPO/index.html" "$REPO/style.css" "$REPO/README.md" "$W/assets/"
 cp -r "$REPO/js" "$REPO/img" "$W/assets/"
 cp "$REPO/tools/app-bridge.js" "$REPO/tools/build_cities.py" "$W/assets/tools/"
+for f in "$REPO"/voice_*.mp3; do [ -f "$f" ] && cp "$f" "$W/assets/"; done
 cd "$W"
 "$BT/aapt" package -f -m -J gen -M AndroidManifest.xml -S res -I "$AJ"
 javac -encoding UTF-8 -source 11 -target 11 -classpath "$AJ" -d bin/obj gen/ru/calendar/personal/R.java src/ru/calendar/personal/MainActivity.java

@@ -17,6 +17,9 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -156,28 +159,43 @@ public class MainActivity extends Activity {
                 b.setContentIntent(pi);
                 nm.notify((int)System.currentTimeMillis(), b.build());
             }catch(Throwable ignored){}
-            // озвучка — только "пора поделать" / "время прошло"
+            // озвучка — мужской расслабленный (готовые файлы), фолбэк на TTS
+            final String ttsText = voice;
+            boolean played=false;
             try{
-                final String ttsText=voice;
-                final TextToSpeech[] holder=new TextToSpeech[1];
-                holder[0]=new TextToSpeech(ctx.getApplicationContext(), status->{
-                    if(status==TextToSpeech.SUCCESS){
-                        try{
-                            Locale ru=new Locale("ru","RU");
-                            int res=holder[0].setLanguage(ru);
-                            if(res==TextToSpeech.LANG_MISSING_DATA || res==TextToSpeech.LANG_NOT_SUPPORTED){
-                                holder[0].setLanguage(Locale.getDefault());
-                            }
-                            holder[0].setSpeechRate(0.9f);
-                            holder[0].speak(ttsText, TextToSpeech.QUEUE_FLUSH, null, "pc_nb");
-                            // держим TTS живым чтобы успел проговорить, потом гасим
-                            new Handler(Looper.getMainLooper()).postDelayed(()->{
-                                try{ holder[0].stop(); holder[0].shutdown(); }catch(Throwable ignored){}
-                            }, 5000);
-                        }catch(Throwable ignored){}
-                    }
-                });
+                String asset = ttsText!=null && ttsText.contains("время прошло") ? "voice_end.mp3" : "voice_start.mp3";
+                AssetFileDescriptor afd = ctx.getAssets().openFd(asset);
+                MediaPlayer mp = new MediaPlayer();
+                mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+                mp.setOnCompletionListener(m->{ try{ m.release(); }catch(Throwable ignored){} });
+                mp.setOnPreparedListener(m-> m.start());
+                mp.prepareAsync();
+                played=true;
             }catch(Throwable ignored){}
+            if(!played){
+                try{
+                    final String ttsText2=voice;
+                    final TextToSpeech[] holder=new TextToSpeech[1];
+                    holder[0]=new TextToSpeech(ctx.getApplicationContext(), status->{
+                        if(status==TextToSpeech.SUCCESS){
+                            try{
+                                Locale ru=new Locale("ru","RU");
+                                int res=holder[0].setLanguage(ru);
+                                if(res==TextToSpeech.LANG_MISSING_DATA || res==TextToSpeech.LANG_NOT_SUPPORTED){
+                                    holder[0].setLanguage(Locale.getDefault());
+                                }
+                                holder[0].setSpeechRate(0.9f);
+                                holder[0].speak(ttsText2, TextToSpeech.QUEUE_FLUSH, null, "pc_nb");
+                                new Handler(Looper.getMainLooper()).postDelayed(()->{
+                                    try{ holder[0].stop(); holder[0].shutdown(); }catch(Throwable ignored){}
+                                }, 5000);
+                            }catch(Throwable ignored){}
+                        }
+                    });
+                }catch(Throwable ignored){}
+            }
         }
     }
 
