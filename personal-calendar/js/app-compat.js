@@ -11,16 +11,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{ const old=localStorage.getItem('pc_profile_v1'); if(old&&old.includes('1984')) localStorage.removeItem('pc_profile_v1'); }catch(e){}
   try{ const cl=localStorage.getItem('pc_compat_list'); if(cl&&cl.includes('1984')) localStorage.removeItem('pc_compat_list'); }catch(e){}
   const STORAGE_KEY='pc_profile_v2';
+  const nameEl=document.getElementById('c-name');
   const birthEl=document.getElementById('c-birth');
   const timeEl=document.getElementById('c-time');
   const out=document.getElementById('cal-out');
   const btnShow=document.getElementById('btn-show');
   const btnPdf=document.getElementById('btn-pdf');
   function loadProfile(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); }catch(e){ return null; } }
-  function saveProfile(){ try{ var cEl=document.getElementById('c-city'); var cVal=cEl?cEl.value:''; localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value, city:cVal, cityData:mainCity})); }catch(e){} }
+  function saveProfile(){ try{ var cEl=document.getElementById('c-city'); var cVal=cEl?cEl.value:''; var nVal=nameEl?nameEl.value:''; localStorage.setItem(STORAGE_KEY, JSON.stringify({name:nVal, birth:birthEl.value, time:timeEl.value, city:cVal, cityData:mainCity})); }catch(e){} }
   const saved=loadProfile();
-  if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; if(saved.city) try{ document.getElementById('c-city').value=saved.city; }catch(e){} if(saved.cityData){ mainCity=saved.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } }
-  else { if(birthEl) birthEl.value=''; if(timeEl) timeEl.value=''; try{ document.getElementById('c-city').value=''; }catch(e){} }
+  if(saved && saved.birth) { if(nameEl&&saved.name) nameEl.value=saved.name; birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; if(saved.city) try{ document.getElementById('c-city').value=saved.city; }catch(e){} if(saved.cityData){ mainCity=saved.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } }
+  else { if(nameEl) nameEl.value=''; if(birthEl) birthEl.value=''; if(timeEl) timeEl.value=''; try{ document.getElementById('c-city').value=''; }catch(e){} }
   // — город для основного календаря
   (function(){
     const cityEl=document.getElementById('c-city'); if(!cityEl||!window.CitySearch) return;
@@ -30,7 +31,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     CitySearch.attach(cityEl, { getWall: wall, onPick: (city)=>{ mainCity={lat:city.lat,lon:city.lon,tz:city.tz,offset:city.offset,label:city.label}; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; saveProfile(); } });
     function refreshOff(){ if(!mainCity.tz) return; const w=wall(); if(!w.y) return; const off=CitySearch.offsetHoursForWall(w.y,w.m,w.d,w.hh,w.mm,mainCity.tz); if(off!==null){ mainCity.offset=off; lat=mainCity.lat; lon=mainCity.lon; tz=off; } }
     if(birthEl) birthEl.addEventListener('change', refreshOff); if(timeEl) timeEl.addEventListener('change', refreshOff);
+    if(nameEl) nameEl.addEventListener('input', saveProfile);
   })();
+  // — имя подтягивается в совместимость/периоды
+  function syncNameToCompat(){
+    try{
+      const n=nameEl? nameEl.value : '';
+      const b=birthEl? birthEl.value : '';
+      const t=timeEl? timeEl.value : '';
+      const c=document.getElementById('c-city')? document.getElementById('c-city').value : '';
+      if(n&&!document.getElementById('cp1-birth').value){ /* оставляем совместимость пустой, но подсказка */ }
+      // периоды берут напрямую из mainCity/nameEl при рендере
+    }catch(e){}
+  }
+  var _ct=document.querySelector('[data-tab=\"compat\"]'); if(_ct) _ct.addEventListener('click', syncNameToCompat);
   let filterSphere=null;
   function hideInputs(){
     document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none');
@@ -612,8 +626,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     saveCompat();
     const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value, cp1City);
     const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value, cp2City);
-    const n1=(function(){var e=document.getElementById('cp1-name'); return e?e.value:'Она';})(); 
-    const n2=(function(){var e=document.getElementById('cp2-name'); return e?e.value:'Он';})();
+    var _n1el=document.getElementById('cp1-name'); var n1=_n1el&&_n1el.value ? _n1el.value : (nameEl&&nameEl.value? nameEl.value : 'Она');
+    var _n2el=document.getElementById('cp2-name'); var n2=_n2el&&_n2el.value ? _n2el.value : 'Он';
     if(!p1||!p2){ compatOut.innerHTML='<span style="color:red">Заполни обе даты</span>'; return; }
     try{
       const c1=Jyotish.computeChart(p1);
@@ -655,7 +669,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       const chart=Jyotish.computeChart(p);
       currentChart=chart; currentMahaList=chart.mahadasha;
       const curM=chart.currentMaha, curA=chart.currentAntar;
-      let html=`<div style="background:#fffdf9;border:1px solid #e6dccf;border-radius:12px;padding:14px"><div style="font-size:15px">Сейчас: <b>${curM.planet}</b> ${fmtDate(curM.start)} → ${fmtDate(curM.end)}, подпериод <b>${curA.planet}</b> ${fmtDate(curA.start)} → ${fmtDate(curA.end)}</div>`;
+      var dispName=nameEl&&nameEl.value? nameEl.value : '';
+      let html=`<div style="background:#fffdf9;border:1px solid #e6dccf;border-radius:12px;padding:14px">${dispName?`<div style="font-size:13px;color:#8a8075;margin-bottom:6px">${dispName}</div>`:''}<div style="font-size:15px">Сейчас: <b>${curM.planet}</b> ${fmtDate(curM.start)} → ${fmtDate(curM.end)}, подпериод <b>${curA.planet}</b> ${fmtDate(curA.start)} → ${fmtDate(curA.end)}</div>`;
       html+=`<div style="margin-top:10px;padding:12px;background:#f3ede6;border-radius:10px;font-size:14px;line-height:1.6"><b>Большой период ${curM.planet} — простым языком:</b><div style="margin-top:6px">${babushkaPlanet(curM.planet)}</div></div>`;
       html+=`<div style="margin-top:8px;padding:12px;background:#eef4ff;border-radius:10px;font-size:14px;line-height:1.6"><b>Подпериод ${curA.planet} внутри ${curM.planet}:</b><div style="margin-top:6px">${babushkaPlanet(curA.planet)}</div><div style="margin-top:8px;font-size:12px;color:#666;background:#fff;padding:8px;border-radius:6px">Складывай: фон — ${curM.planet}, краски этих месяцев даёт ${curA.planet}. До ${fmtDate(curA.end)} живи в этой двойной краске: большая тема никуда не ушла, просто сейчас её видно через ${curA.planet}.</div></div></div>`;
       html+='<div style="margin-top:14px"><b>Нажми на любой большой период — внизу откроются его подпериоды:</b><div style="display:grid;gap:6px;margin-top:8px">';
