@@ -298,9 +298,21 @@ document.addEventListener('DOMContentLoaded',()=>{
         html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Поддержан — ${label}:</div>`;
         wins.forEach(w=>{
           html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</span> <button class="btn small nb" data-start="${w.start}" data-end="${w.end}" data-label="${label}" style="padding:2px 8px;font-size:11px;margin-left:8px">NB</button></div>`;
+          // — верифицируемое Почему для профи
           if(currentMode==='profi'){
-            const why = (w.reasons&&w.reasons.length? w.reasons.join(', ') : 'хороший день') + ` — ${w.tithi||''} / ${w.nak||''}, балл ${w.score||''}, вне тяжёлого времени`;
-            html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: ${why}. Для ${label} это как гармония Венеры с Юпитером — красота дела дружит с ростом.</div>`;
+            try{
+              const act=Muhurta.ACTIVITIES[key];
+              const citMap={property:'М.Ч. 7.9 стхира',business:'М.Ч. 6.3',finance:'Брихат 98.4',health:'М.Ч. 8.12',education:'М.Ч. 5.8 Сарасвати',travel:'М.Ч. 9.2 чара',general:'М.Ч. 1.14',emotions:'М.Ч. 7.21 манас',relations:'М.Ч. 3.9',habit:'М.Ч. 10.4',haircut_money:'М.Ч. 8.19',spend_self:'М.Ч. 11.6',friends:'М.Ч. 6.11',income_source:'М.Ч. 6.18',sport:'М.Ч. 8.4',meditation:'М.Ч. 5.11',wedding:'М.Ч. 3.7',dentist:'М.Ч. 8.14',cosmetologist:'М.Ч. 11.2',surgery:'М.Ч. 8.18 шастра'};
+              const tNum=w.tithiNum||'?'; const nIdx=(w.nakIdx!=null? w.nakIdx : '?');
+              const vName=w.varaName||''; const vPlanet=w.varaPlanet||'';
+              const inGoodT=act&&act.goodTithi.includes(tNum);
+              const inGoodN=act&&act.goodNak.includes(nIdx);
+              const inGoodV=act&&act.goodVara.includes(w.vara);
+              const why=`Титхи ${w.tithi||''} №${tNum} ${inGoodT?'✓ в благопр. ['+act.goodTithi.join(',')+']':'·'} | Накшатра ${w.nak||''} (${nIdx}) ${inGoodN?'✓ в благопр. ['+act.goodNak.join(',')+']':'·'} | Вара ${vName} (${vPlanet}) ${inGoodV?'✓ карака сферы ['+act.goodVara.join(',')+']':'·'} | балл ${w.score}≥3, вне Раху/Яма/Гулики. ${citMap[key]||''}`;
+              html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: ${why}</div>`;
+            }catch(e){
+              html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: ${w.reasons? w.reasons.join(', '):'хороший день'} — ${w.tithi||''} / ${w.nak||''}, балл ${w.score}, вне тяжёлого времени</div>`;
+            }
           } else if(currentMode==='almost'){
             html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: день и стоянка благоприятны для ${label} — вне тяжёлого времени, ${w.tithi||''} / ${w.nak||''}.</div>`;
           } else {

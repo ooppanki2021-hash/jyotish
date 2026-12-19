@@ -157,8 +157,8 @@
         var nk = nakshatraAt(dt);
         var sc = scoreMoment(ti.num, vara, nk, act);
         if (sc.score >= 3){
-          if (!cur) cur = { start: t, end: t, score: sc.score, reasons: sc.reasons.slice(), tithi: ti.name, nak: NAK[nk] };
-          else { cur.end = t; if (sc.score > cur.score){ cur.score = sc.score; cur.reasons = sc.reasons.slice(); cur.tithi = ti.name; cur.nak = NAK[nk]; } }
+          if (!cur) cur = { start: t, end: t, score: sc.score, reasons: sc.reasons.slice(), tithi: ti.name, tithiNum: ti.num, nak: NAK[nk], nakIdx: nk, vara: vara, varaName: VARAS[vara], varaPlanet: VARA_PLANET[vara] };
+          else { cur.end = t; if (sc.score > cur.score){ cur.score = sc.score; cur.reasons = sc.reasons.slice(); cur.tithi = ti.name; cur.tithiNum = ti.num; cur.nak = NAK[nk]; cur.nakIdx = nk; cur.vara = vara; cur.varaName = VARAS[vara]; cur.varaPlanet = VARA_PLANET[vara]; } }
         } else if (cur){ windows.push(cur); cur = null; }
       } else if (cur){ windows.push(cur); cur = null; }
       t += stepMin*60000;
@@ -224,8 +224,8 @@
           var nk = nakshatraAt(dt);
           var sc = scoreMoment(ti.num, vara, nk, act);
           if (sc.score >= 3){
-            if (!cur) cur = { start: t, end: t, score: sc.score, reasons: sc.reasons.slice(), tithi: ti.name, nak: NAK[nk] };
-            else { cur.end = t; if (sc.score > cur.score){ cur.score = sc.score; cur.reasons = sc.reasons.slice(); cur.tithi = ti.name; cur.nak = NAK[nk]; } }
+            if (!cur) cur = { start: t, end: t, score: sc.score, reasons: sc.reasons.slice(), tithi: ti.name, tithiNum: ti.num, nak: NAK[nk], nakIdx: nk, vara: vara, varaName: VARAS[vara], varaPlanet: VARA_PLANET[vara] };
+            else { cur.end = t; if (sc.score > cur.score){ cur.score = sc.score; cur.reasons = sc.reasons.slice(); cur.tithi = ti.name; cur.tithiNum = ti.num; cur.nak = NAK[nk]; cur.nakIdx = nk; cur.vara = vara; cur.varaName = VARAS[vara]; cur.varaPlanet = VARA_PLANET[vara]; } }
           } else if (cur){ windows.push(cur); cur = null; }
         } else if (cur){ windows.push(cur); cur = null; }
         t += stepMin*60000;
