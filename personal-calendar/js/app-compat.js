@@ -22,9 +22,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   function hideInputs(){
     document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none');
     if(!document.getElementById('btn-edit-bar')){
-      const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='inline-flex'; bar.style.gap='6px'; bar.style.alignItems='center'; bar.style.marginBottom='6px'; bar.style.padding='4px 6px'; bar.style.background='var(--panel)'; bar.style.border='1px solid var(--border)'; bar.style.borderRadius='12px'; bar.style.maxWidth='260px';
-      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.padding='6px 12px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); bar.remove(); };
-      const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.padding='6px 10px'; sel.style.borderRadius='10px'; sel.style.fontSize='13px';
+      const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='6px'; bar.style.padding='4px'; bar.style.background='transparent'; bar.style.maxWidth='280px';
+      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px'; b.onclick=()=>{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); bar.remove(); };
+      const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
       sel.innerHTML='<option value=\"\">Найти</option>'+activities.map(a=>`<option value=\"${a.key}\">${a.label}</option>`).join('');
       sel.onchange=()=>{ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
       bar.appendChild(b); bar.appendChild(sel);
@@ -63,8 +63,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const todayD=today.getDate();
     // шапка месяца — без стрелок и подписи, месяц и год — колёса
     let html='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:center;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative"><div style="display:flex;gap:10px;align-items:center;font-weight:800;font-size:16px;letter-spacing:.3px"><span id="month-trigger" style="cursor:pointer;border-bottom:1px dashed var(--accent);padding-bottom:1px">'+MONTHS[m]+'</span><span id="year-trigger" style="cursor:pointer;border-bottom:1px dashed var(--accent);padding-bottom:1px">'+y+'</span></div><div id="month-wheel" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:220px;overflow-y:auto;z-index:10;width:140px;text-align:center"></div><div id="year-wheel" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:220px;overflow-y:auto;z-index:10;width:120px;text-align:center"></div></div>';
-    // сетка с weekdays
-    html+='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)">';
+    // сетка с weekdays — свайп
+    html+='<div id="cal-grid" style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);touch-action:pan-y">';
     html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.4px;color:#8a8075;text-transform:uppercase;margin-bottom:8px"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div style="color:#b5534a">Сб</div><div style="color:#b5534a">Вс</div></div>';
     html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;">';
     for(let i=0;i<start;i++) html+='<div></div>';
@@ -94,6 +94,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     out.querySelectorAll('[data-day]').forEach(el=>{
       el.addEventListener('click',()=> showDay(y,m,parseInt(el.dataset.day,10)));
     });
+    // свайп месяца
+    const gridEl=document.getElementById('cal-grid');
+    if(gridEl){
+      let sx=null;
+      gridEl.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; }, {passive:true});
+      gridEl.addEventListener('touchend', e=>{
+        if(sx===null) return;
+        const dx=e.changedTouches[0].clientX - sx;
+        if(Math.abs(dx)>50){
+          if(dx<0) renderGrid(m===11? y+1:y, m===11?0:m+1);
+          else renderGrid(m===0? y-1:y, m===0?11:m-1);
+        }
+        sx=null;
+      });
+    }
     // колесо месяца
     const mWheel=document.getElementById('month-wheel');
     const mTrigger=document.getElementById('month-trigger');
