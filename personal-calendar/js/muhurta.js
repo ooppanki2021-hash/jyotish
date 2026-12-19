@@ -96,7 +96,10 @@
     education:{ label:'Рост / учёба (курсы, экзамены)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[0,4,6,7,12,13,16,21], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
     health:   { label:'Здоровье / медицинская процедура', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[4,6,7,12,16,21,25], badNak:[1,5,8,17,18], goodVara:[1,2,3,4,5], badVara:[0,6] },
     finance:  { label:'Финансы (деньги: оплаты, займы, вложения)', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[3,7,11,12,16,20,21,22,25], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
-    general:  { label:'Важное дело (если сомневаетесь или всё сразу)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,13,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] }
+    general:  { label:'Важное дело (если сомневаетесь или всё сразу)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,13,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] },
+    psychotherapy:{ label:'Психотерапия (сеанс)', goodTithi:[2,3,5,7,10,11,13,15], badTithi:[4,9,14,30], goodNak:[4,6,7,12,16,21,25,26], badNak:[1,5,8,17,18], goodVara:[1,2,3,4,5], badVara:[0,6] },
+    emotions: { label:'Эмоции (проработка чувств)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[4,6,12,14,16,21,25], badNak:[1,5,8,17,18], goodVara:[1,2,4,5], badVara:[0,6] },
+    relations: { label:'Отношения (пара, семья)', goodTithi:[2,3,5,7,10,11,13], badTithi:[4,9,14,30], goodNak:[3,4,6,7,11,12,14,16,20,21,22,25,26], badNak:[1,5,8,17,18], goodVara:[1,3,4,5], badVara:[2,6] }
   };
 
   function inA(arr, v){ return arr.indexOf(v) >= 0; }

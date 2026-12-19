@@ -42,7 +42,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     {key:'education', label:'Учёба', desc:'курсы, экзамены, старт обучения'},
     {key:'travel', label:'Поездки', desc:'дорога, путешествия, командировки'},
     {key:'property', label:'Недвижка / дом', desc:'квартира, переезд, уборка, обустройство, покупка для дома'},
-    {key:'general', label:'Важное общее', desc:'если сомневаетесь — общий фон дня'}
+    {key:'general', label:'Важное общее', desc:'если сомневаетесь — общий фон дня'},
+    {key:'psychotherapy', label:'Психотерапия', desc:'сеанс, терапия, глубинная работа'},
+    {key:'emotions', label:'Эмоции', desc:'проработка чувств, проживание, терапия эмоций'},
+    {key:'relations', label:'Отношения', desc:'пара, семья, консультации по отношениям'}
   ];
   function monthDays(y,m){ return new Date(y, m+1, 0).getDate(); }
   function firstWeekday(y,m){ let d=new Date(y,m,1).getDay(); return d===0?6:d-1; }
@@ -169,7 +172,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       subHead = `${growth} ${n}-й день, стоянка ${nakStr} — день тихий.`;
     }
     // собрать по сферам
-    const sphereNames={business:'бизнеса',education:'учебы',health:'здоровья',finance:'денег',travel:'поездок',property:'недвижки / переезда / дома',general:'общего'};
+    const sphereNames={business:'бизнеса',education:'учебы',health:'здоровья',finance:'денег',travel:'поездок',property:'недвижки / переезда / дома',general:'общего',psychotherapy:'психотерапии',emotions:'эмоций',relations:'отношений'};
     const sphereExplain={
       property:'Это про квартиру, перестановку, уборку, обустройство дома, покупку для дома. Вот там завтра гладко.',
       business:'Это про клиентов, запуски, переговоры, договора — начинать бизнес-дело.',
@@ -177,7 +180,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       health:'Это про врачей, процедуры, оздоровление.',
       education:'Это про курсы, экзамены, старт обучения.',
       travel:'Это про дороги, командировки, путешествия.',
-      general:'Это общий фон важных дел.'
+      general:'Это общий фон важных дел.',
+      psychotherapy:'Это про сеанс психотерапии — глубокую работу, когда клиент готов открыться.',
+      emotions:'Это про проработку чувств — проживание, слёзы, освобождение.',
+      relations:'Это про парные и семейные консультации — разговор по душам, договорённости.'
     };
     let supported=[], unsupported=[];
     let supportedData={};
