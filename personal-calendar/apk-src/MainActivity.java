@@ -1,14 +1,21 @@
 package ru.calendar.personal;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -16,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,6 +38,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        createChannel();
+        if (Build.VERSION.SDK_INT >= 33) {
+
+        }
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -41,169 +53,129 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
         web.setWebViewClient(new WebViewClient());
-
-        // Выбор файла (<input type=file>) для импорта сохранённых карт.
         web.setWebChromeClient(new WebChromeClient() {
             @Override
-            public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> callback,
-                                             FileChooserParams params) {
+            public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Выберите файл карт (.json)"),
-                            FILE_CHOOSER_REQUEST);
+                    startActivityForResult(Intent.createChooser(i, "Выберите файл карт (.json)"), FILE_CHOOSER_REQUEST);
                     return true;
-                } catch (Exception e) {
-                    filePathCallback = null;
-                    return false;
-                }
+                } catch (Exception e) { filePathCallback = null; return false; }
             }
         });
-
-        // Мост «Джйотиш 2»: сохранение файлов (HTML-отчёт, экспорт карт) в «Загрузки».
         web.addJavascriptInterface(new SaveBridge(), "AndroidSave");
-
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+    }
+
+    private void createChannel(){
+        try{
+            if(Build.VERSION.SDK_INT>=26){
+                NotificationChannel ch=new NotificationChannel("pc_nb","Напоминания", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("Начало и конец окон");
+                ((NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+            }
+        }catch(Throwable ignored){}
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQUEST) {
             if (filePathCallback != null) {
-                Uri uri = (resultCode == RESULT_OK && data != null && data.getData() != null)
-                        ? data.getData() : null;
+                Uri uri = (resultCode == RESULT_OK && data != null && data.getData() != null) ? data.getData() : null;
                 filePathCallback.onReceiveValue(uri != null ? new Uri[]{uri} : null);
                 filePathCallback = null;
             }
-        } else {
-            super.onActivityResult(requestCode, resultCode, data);
-        }
+        } else super.onActivityResult(requestCode, resultCode, data);
     }
-
     @Override
-    public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
-    }
-
-    private void toast(final String m) {
-        runOnUiThread(new Runnable() { public void run() {
-            Toast.makeText(MainActivity.this, m, Toast.LENGTH_LONG).show();
-        }});
-    }
-
-    /** Возвращает MIME по расширению имени файла. */
-    private String mimeFor(String name) {
-        String n = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        if (n.endsWith(".json")) return "application/json";
-        if (n.endsWith(".html") || n.endsWith(".htm")) return "text/html";
-        if (n.endsWith(".txt")) return "text/plain";
-        return "text/html";
-    }
-
-    /** Пишет байты файла в «Загрузки» (Downloads) устройства. */
-    private boolean saveBytesToDownloads(String name, byte[] bytes, String mime) {
-        try {
-            String nm = (name == null || name.isEmpty()) ? "файл.pdf" : name;
-            if (Build.VERSION.SDK_INT >= 29) {
-                ContentResolver cr = getContentResolver();
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Downloads.DISPLAY_NAME, nm);
-                cv.put(MediaStore.Downloads.MIME_TYPE, mime);
-                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                if (uri == null) return false;
-                OutputStream os = cr.openOutputStream(uri);
-                if (os == null) return false;
-                os.write(bytes);
-                os.flush();
-                os.close();
-                return true;
+    public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    private void toast(final String m){ runOnUiThread(() -> Toast.makeText(MainActivity.this, m, Toast.LENGTH_LONG).show()); }
+    private String mimeFor(String name){ String n=name==null?"":name.toLowerCase(Locale.ROOT); if(n.endsWith(".json")) return "application/json"; if(n.endsWith(".html")||n.endsWith(".htm")) return "text/html"; if(n.endsWith(".txt")) return "text/plain"; return "text/html"; }
+    private boolean saveBytesToDownloads(String name, byte[] bytes, String mime){
+        try{
+            String nm=(name==null||name.isEmpty())?"файл.pdf":name;
+            if(Build.VERSION.SDK_INT>=29){
+                ContentResolver cr=getContentResolver(); ContentValues cv=new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME,nm); cv.put(MediaStore.Downloads.MIME_TYPE,mime); cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri=cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,cv); if(uri==null) return false;
+                OutputStream os=cr.openOutputStream(uri); if(os==null) return false; os.write(bytes); os.flush(); os.close(); return true;
             } else {
-                File dir = Environment.getExternalStoragePublicDirectory(
-                        Environment.DIRECTORY_DOWNLOADS);
-                if (!dir.exists()) dir.mkdirs();
-                File f = new File(dir, nm);
-                FileOutputStream fos = new FileOutputStream(f);
-                fos.write(bytes);
-                fos.flush();
-                fos.close();
-                return f.exists();
+                File dir=Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS); if(!dir.exists()) dir.mkdirs();
+                File f=new File(dir,nm); FileOutputStream fos=new FileOutputStream(f); fos.write(bytes); fos.flush(); fos.close(); return f.exists();
             }
-        } catch (Exception e) {
-            return false;
+        }catch(Exception e){ return false; }
+    }
+    private boolean saveToDownloads(String name, String content){ try{ return saveBytesToDownloads(name, content.getBytes("UTF-8"), mimeFor(name)); }catch(Exception e){ return false; } }
+
+    public static class AlarmReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context ctx, Intent intent){
+            String text=intent.getStringExtra("text");
+            String label=intent.getStringExtra("label");
+            if(text==null) text="пора поделать";
+            // проверка mute
+            try{
+                // читаем из SharedPreferences WebView localStorage нет, читаем через файл настроек
+                // просто проверяем флаг в SharedPreferences
+                if(ctx.getSharedPreferences("pc", Context.MODE_PRIVATE).getBoolean("mute", false)) return;
+            }catch(Throwable ignored){}
+            // уведомление
+            try{
+                NotificationManager nm=(NotificationManager)ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                android.app.Notification.Builder b=new android.app.Notification.Builder(ctx,"pc_nb")
+                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle(label!=null?label:"Персональный календарь")
+                    .setContentText(text)
+                    .setPriority(0).setAutoCancel(true);
+                // tap открывает приложение
+                Intent launch=new Intent(ctx, MainActivity.class); launch.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                PendingIntent pi=PendingIntent.getActivity(ctx, (int)System.currentTimeMillis(), launch, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                b.setContentIntent(pi);
+                nm.notify((int)System.currentTimeMillis(), b.build());
+            }catch(Throwable ignored){}
+            // озвучка
+            try{
+                final String ttsText=text;
+                final TextToSpeech[] holder=new TextToSpeech[1];
+                holder[0]=new TextToSpeech(ctx, status->{
+                    if(status==TextToSpeech.SUCCESS){
+                        try{
+                            holder[0].setLanguage(new Locale("ru","RU"));
+                            holder[0].setSpeechRate(0.9f);
+                            holder[0].speak(ttsText, TextToSpeech.QUEUE_FLUSH, null, "pc_nb");
+                        }catch(Throwable ignored){}
+                    }
+                });
+            }catch(Throwable ignored){}
         }
     }
 
-    /** Пишет содержимое файла в «Загрузки» (Downloads) устройства. */
-    private boolean saveToDownloads(String name, String content) {
-        try { return saveBytesToDownloads(name, content.getBytes("UTF-8"), mimeFor(name)); } catch (Exception e) { return false; }
-    }
-
-    private boolean saveToDownloadsOldUnused(String name, String content) {
-        try {
-            String nm = (name == null || name.isEmpty()) ? "джйотиш.html" : name;
-            if (Build.VERSION.SDK_INT >= 29) {
-                ContentResolver cr = getContentResolver();
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Downloads.DISPLAY_NAME, nm);
-                cv.put(MediaStore.Downloads.MIME_TYPE, mimeFor(nm));
-                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                if (uri == null) return false;
-                OutputStream os = cr.openOutputStream(uri);
-                if (os == null) return false;
-                os.write(content.getBytes("UTF-8"));
-                os.flush();
-                os.close();
-                return true;
-            } else {
-                File dir = Environment.getExternalStoragePublicDirectory(
-                        Environment.DIRECTORY_DOWNLOADS);
-                if (!dir.exists()) dir.mkdirs();
-                File f = new File(dir, nm);
-                FileOutputStream fos = new FileOutputStream(f);
-                fos.write(content.getBytes("UTF-8"));
-                fos.flush();
-                fos.close();
-                return f.exists();
-            }
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    /** Класс-мост, доступный из JS как window.AndroidSave. */
     private class SaveBridge {
-        @JavascriptInterface
-        public void saveFile(String name, String content) {
-            if (content == null) return;
-            boolean ok = saveToDownloads(name, content);
-            if (ok) {
-                toast("✓ Сохранено в «Загрузки»: " + (name == null || name.isEmpty() ? "файл" : name));
-            } else {
-                toast("Не удалось сохранить файл.");
-            }
-        }
+        @JavascriptInterface public void saveFile(String name, String content){ if(content==null) return; boolean ok=saveToDownloads(name, content); toast(ok?"✓ Сохранено в «Загрузки»: "+(name==null||name.isEmpty()?"файл":name):"Не удалось сохранить файл."); }
+        @JavascriptInterface public void saveBase64(String name, String b64){ if(b64==null) return; try{ byte[] bytes=android.util.Base64.decode(b64, android.util.Base64.DEFAULT); boolean ok=saveBytesToDownloads(name, bytes, "application/pdf"); toast(ok?"✓ Сохранено в «Загрузки»: "+(name==null||name.isEmpty()?"файл":name):"Не удалось сохранить файл."); }catch(Exception e){ toast("Не удалось сохранить файл."); } }
+        @JavascriptInterface public void scheduleNB(long startMs, long endMs, String label){
+            try{
+                AlarmManager am=(AlarmManager)getSystemService(Context.ALARM_SERVICE);
+                // start
+                Intent i1=new Intent(MainActivity.this, AlarmReceiver.class); i1.putExtra("text","пора поделать — "+(label!=null?label:"окно")); i1.putExtra("label",label);
+                PendingIntent pi1=PendingIntent.getBroadcast(MainActivity.this, (int)(startMs%100000000), i1, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
 
-        @JavascriptInterface
-        public void saveBase64(final String name, final String b64) {
-            if (b64 == null) return;
-            try {
-                byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
-                boolean ok = saveBytesToDownloads(name, bytes, "application/pdf");
-                if (ok) {
-                    toast("✓ Сохранено в «Загрузки»: " + (name == null || name.isEmpty() ? "файл" : name));
-                } else {
-                    toast("Не удалось сохранить файл.");
-                }
-            } catch (Exception e) {
-                toast("Не удалось сохранить файл.");
-            }
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, startMs, pi1);
+                // end
+                Intent i2=new Intent(MainActivity.this, AlarmReceiver.class); i2.putExtra("text","время прошло — "+(label!=null?label:"окно")); i2.putExtra("label",label);
+                PendingIntent pi2=PendingIntent.getBroadcast(MainActivity.this, (int)(endMs%100000000)+1, i2, PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, pi2);
+                toast("Напоминания поставлены: начало и конец");
+            }catch(Exception e){ toast("Не удалось поставить напоминание: "+e.getMessage()); }
         }
+        @JavascriptInterface public void setMute(boolean mute){
+            try{ getSharedPreferences("pc", MODE_PRIVATE).edit().putBoolean("mute", mute).apply(); toast(mute?"Звук выключен":"Звук включён"); }catch(Throwable ignored){}
+        }
+        @JavascriptInterface public boolean isMute(){ try{ return getSharedPreferences("pc", MODE_PRIVATE).getBoolean("mute", false); }catch(Throwable ignored){ return false; } }
     }
 }

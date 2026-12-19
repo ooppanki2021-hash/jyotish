@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         const wins=supportedData[key];
         html+=`<div style="margin:12px 0;padding:10px;background:#f6f1ec;border-radius:8px;border:1px solid #e6dccf"><div style="font-weight:700;font-size:14px">Поддержан — ${label}:</div>`;
         wins.forEach(w=>{
-          html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</span> <button class="btn small nb" data-start="${w.start}" data-label="${label}" style="padding:2px 8px;font-size:11px;margin-left:8px">NB</button></div>`;
+          html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</span> <button class="btn small nb" data-start="${w.start}" data-end="${w.end}" data-label="${label}" style="padding:2px 8px;font-size:11px;margin-left:8px">NB</button></div>`;
         });
         html+=`<div style="margin-top:8px;font-size:13px;color:#333">${sphereExplain[key]||''}</div></div>`;
       });
@@ -172,33 +172,28 @@ document.addEventListener('DOMContentLoaded',()=>{
     detail.querySelectorAll('.nb').forEach(b=>{
       b.addEventListener('click',()=>{
         const start=parseInt(b.dataset.start,10);
+        const end=parseInt(b.dataset.end,10);
         const label=b.dataset.label;
         const now=Date.now();
-        const diff=start-now;
-        if(diff<=0){ alert('Время уже прошло — выбери будущее окно'); return; }
-        // запросить разрешение на уведомления
-        if(window.Notification && Notification.permission!=='granted'){
-          Notification.requestPermission();
+        if(start-now<=0 && end-now<=0){ alert('Время уже прошло — выбери будущее окно'); return; }
+        const useNative=window.AndroidSave && window.AndroidSave.scheduleNB;
+        if(useNative){
+          try{ window.AndroidSave.scheduleNB(start, end, label); b.textContent='✓'; b.disabled=true; return; }catch(e){}
         }
-        b.textContent='✓';
-        b.disabled=true;
+        // fallback — браузерный
+        if(window.Notification && Notification.permission!=='granted'){ Notification.requestPermission(); }
+        b.textContent='✓'; b.disabled=true;
+        const diff=Math.max(0, start-now);
+        const diff2=Math.max(0, end-now);
         setTimeout(()=>{
-          // голос
-          try{
-            const utter=new SpeechSynthesisUtterance('пора поделать');
-            utter.lang='ru-RU'; utter.rate=0.9;
-            speechSynthesis.speak(utter);
-          }catch(e){}
-          // уведомление
-          try{
-            if(window.Notification && Notification.permission==='granted'){
-              new Notification('Персональный календарь — пора!', {body: label+' — окно началось, заходи в календарь', icon:'img/hero-om-purple.jpg'});
-            } else {
-              alert('Пора поделать — '+label);
-            }
-          }catch(e){ alert('Пора поделать — '+label); }
+          try{ const u=new SpeechSynthesisUtterance('пора поделать'); u.lang='ru-RU'; u.rate=0.9; speechSynthesis.speak(u); }catch(e){}
+          try{ if(window.Notification && Notification.permission==='granted') new Notification('Пора!', {body: label+' — начало'}); else alert('Пора поделать — '+label); }catch(e){ alert('Пора поделать — '+label); }
         }, diff);
-        alert('Напомню в '+fmtTime(start,tz)+' — голосом скажу «пора поделать», зайдёшь и увидишь что делать');
+        setTimeout(()=>{
+          try{ const u2=new SpeechSynthesisUtterance('время прошло'); u2.lang='ru-RU'; u2.rate=0.9; speechSynthesis.speak(u2); }catch(e){}
+          try{ if(window.Notification && Notification.permission==='granted') new Notification('Время прошло', {body: label+' — окно закончилось'}); }catch(e){}
+        }, diff2);
+        alert('Напомню в '+fmtTime(start,tz)+' «пора поделать» и в '+fmtTime(end,tz)+' «время прошло»');
       });
     });
     // навесить логику заметок
@@ -226,6 +221,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   btnPdf?.addEventListener('click',()=>{
     alert('Печать на год — выбери год стрелками и нажми PDF (подключу к calendar-pdf.js)');
   });
+  // mute
+  const muteBtn=document.getElementById('mute-btn');
+  function refreshMute(){ const m=localStorage.getItem('pc_mute')==='1'; if(muteBtn) muteBtn.textContent=m?'🔕':'🔔'; try{ if(window.AndroidSave) window.AndroidSave.setMute(m); }catch(e){} }
+  muteBtn?.addEventListener('click',()=>{
+    const cur=localStorage.getItem('pc_mute')==='1';
+    localStorage.setItem('pc_mute', cur?'0':'1');
+    refreshMute();
+  });
+  refreshMute();
+  // при старте проверить mute из натива
+  try{ if(window.AndroidSave && window.AndroidSave.isMute()) localStorage.setItem('pc_mute','1'); }catch(e){}
   if(saved && saved.birth){ hideInputs(); }
   renderGrid(2026,11);
 
