@@ -25,7 +25,7 @@
     <div class="card" id="cal-input-card">
       <label>Ваша дата рождения <input type="date" id="c-birth"></label>
       <label>Время <input type="time" id="c-time" value="12:00"></label>
-      <label>Место рождения <input type="text" id="c-city" placeholder="Владикавказ"></label>
+      <label>Место рождения <input type="text" id="c-city" placeholder="Город"></label>
       <div class="form-actions">
         <button class="btn primary" id="btn-show">Показать календарь</button>
         <button class="btn" id="btn-pdf">📄 PDF на год</button>
@@ -37,8 +37,8 @@
     <div class="card">
       <h2>Совместимость</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div><label>Она — имя <input type="text" id="cp1-name" placeholder="Инна"></label><label>Дата <input type="date" id="cp1-birth" value="1984-04-27"></label><label>Время <input type="time" id="cp1-time" value="00:40"></label><label>Место рождения <input type="text" id="cp1-city" placeholder="Владикавказ"></label></div>
-        <div><label>Он — имя <input type="text" id="cp2-name" placeholder="Имя"></label><label>Дата <input type="date" id="cp2-birth" value="1986-05-07"></label><label>Время <input type="time" id="cp2-time" value="12:00"></label><label>Место рождения <input type="text" id="cp2-city" placeholder="Москва"></label></div>
+        <div><label>Она — имя <input type="text" id="cp1-name" placeholder="Имя"></label><label>Дата <input type="date" id="cp1-birth"></label><label>Время <input type="time" id="cp1-time"></label><label>Место рождения <input type="text" id="cp1-city" placeholder="Город"></label></div>
+        <div><label>Он — имя <input type="text" id="cp2-name" placeholder="Имя"></label><label>Дата <input type="date" id="cp2-birth"></label><label>Время <input type="time" id="cp2-time"></label><label>Место рождения <input type="text" id="cp2-city" placeholder="Город"></label></div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="flex:1;min-width:200px">Сохранённые <select id="cp-saved" style="width:100%"><option value="">— выбери —</option></select></label><button class="btn small" id="btn-compat-load">Подставить</button><button class="btn small" id="btn-compat-del">Удалить</button></div>
       <div class="form-actions" style="margin-top:10px"><button class="btn primary" id="btn-compat">Рассчитать совместимость</button> <span class="muted" style="font-size:12px">сохранится в список</span></div>

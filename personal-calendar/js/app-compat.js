@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function saveProfile(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value, city:document.getElementById('c-city')?.value||'', cityData:mainCity})); }catch(e){} }
   const saved=loadProfile();
   if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; if(saved.city) try{ document.getElementById('c-city').value=saved.city; }catch(e){} if(saved.cityData){ mainCity=saved.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } }
-  else { if(birthEl && !birthEl.value) birthEl.value='1984-04-27'; if(timeEl && !timeEl.value) timeEl.value='00:40'; }
+  else { if(birthEl && !birthEl.value) birthEl.value=''; if(timeEl && !timeEl.value) timeEl.value=''; }
   // — город для основного календаря
   (function(){
     const cityEl=document.getElementById('c-city'); if(!cityEl||!window.CitySearch) return;
