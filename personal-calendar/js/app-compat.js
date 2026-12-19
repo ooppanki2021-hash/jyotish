@@ -50,10 +50,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.4px;color:#8a8075;text-transform:uppercase;margin-bottom:8px"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div style="color:#b5534a">Сб</div><div style="color:#b5534a">Вс</div></div>';
     html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;">';
     for(let i=0;i<start;i++) html+='<div></div>';
+  const NOTES_KEY='pc_notes_v1';
+  function loadNotes(){ try{ return JSON.parse(localStorage.getItem(NOTES_KEY)||'{}'); }catch(e){ return {}; } }
+  function saveNotes(obj){ try{ localStorage.setItem(NOTES_KEY, JSON.stringify(obj)); }catch(e){} }
+  function notesKey(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
     for(let d=1;d<=days;d++){
       const isToday=isCurrentMonth && d===todayD;
       const col = isToday ? 'color:#fff;background:var(--accent);border-color:var(--accent);box-shadow:0 2px 6px rgba(185,138,58,.35)' : 'color:var(--text);background:#fff;border:1px solid var(--border)';
-      html+=`<div data-day="${d}" style="border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}</div>`;
+      const nk=notesKey(y,m,d); const cnt=(loadNotes()[nk]||[]).length;
+      const badge=cnt?`<span style="position:absolute;top:2px;right:3px;background:#b5534a;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;line-height:1">${cnt}</span>`:'';
+      html+=`<div data-day="${d}" style="position:relative;border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}${badge}</div>`;
     }
     html+='</div></div><div id="day-detail" style="margin-top:14px"></div>';
     html+='<div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn small" id="goPrevYear">‹ год назад</button><button class="btn small" id="goNextYear">год вперёд ›</button></div>';
@@ -112,6 +118,16 @@ document.addEventListener('DOMContentLoaded',()=>{
       const unsNames=unsupported.filter(k=>k!=='general').map(k=> sphereNames[k]||k).join(', ');
       if(unsNames) html+=`<div style="margin:10px 0;font-size:14px">Для ${unsNames} — чистых окон нет, начинать важное не стоит.</div>`;
     }
+    // заметки на день
+    const nkey=notesKey(y,m,d);
+    const notesArr=(loadNotes()[nkey]||[]);
+    let notesHtml=`<div style="margin-top:14px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:10px"><div style="font-weight:700;font-size:14px">Заметки / напоминания — ${notesArr.length?notesArr.length+' шт.':'пока пусто'}</div>`;
+    if(notesArr.length){
+      notesArr.forEach((t,i)=>{
+        notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e6dccf;font-size:13px"><span>${t}</span><button class="btn small" data-del="${i}" style="padding:4px 8px;font-size:12px">×</button></div>`;
+      });
+    }
+    notesHtml+=`<div style="display:flex;gap:8px;margin-top:8px"><input id="note-input" placeholder="напиши заметку..." style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px"><button class="btn small" id="note-add">+ Добавить</button></div></div>`;
     if(supported.length===0){
       html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
@@ -127,8 +143,23 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     }
 
+    html+= notesHtml;
     html+=`</div>`;
     detail.innerHTML=html;
+    // навесить логику заметок
+    const inp=detail.querySelector('#note-input');
+    const addBtn=detail.querySelector('#note-add');
+    function refreshNotes(){ renderGrid(y,m); showDay(y,m,d); }
+    addBtn?.addEventListener('click',()=>{
+      const v=(inp.value||'').trim(); if(!v) return;
+      const all=loadNotes(); if(!all[nkey]) all[nkey]=[]; all[nkey].push(v); saveNotes(all); refreshNotes();
+    });
+    inp?.addEventListener('keydown',e=>{ if(e.key==='Enter'){ addBtn.click(); }});
+    detail.querySelectorAll('[data-del]').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const idx=parseInt(b.dataset.del,10); const all=loadNotes(); if(all[nkey]){ all[nkey].splice(idx,1); if(all[nkey].length===0) delete all[nkey]; saveNotes(all); refreshNotes(); }
+      });
+    });
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
   btnShow?.addEventListener('click',()=>{
