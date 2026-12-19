@@ -7,8 +7,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top" style="padding:6px 12px;min-height:38px;justify-content:flex-end">
-  <nav class="tabs" id="tabs" style="margin-left:auto;display:flex;justify-content:flex-end">
+<header class="top" style="padding:6px 12px;min-height:38px;justify-content:space-between;display:flex;align-items:center">
+  <select id="mode-select" style="padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;font-size:13px;max-width:110px">
+    <option value="ded">дед</option>
+    <option value="almost">почти</option>
+    <option value="profi">профи</option>
+  </select>
+  <nav class="tabs" id="tabs" style="display:flex;justify-content:flex-end">
     <button class="tab active" data-tab="calendar">🗓️</button>
     <button class="tab" data-tab="compat">💞</button>
     <button class="tab" data-tab="periods">⏳</button>

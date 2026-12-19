@@ -196,6 +196,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       subHead = `${growth} ${n}-й день, стоянка ${nakStr} — день тихий.`;
     }
     // собрать по сферам
+    const MODE_KEY='pc_mode_v1';
+    function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'profi'; }catch(e){ return 'profi'; } }
+    let currentMode=getMode();
     const sphereNames={business:'бизнеса',education:'учебы',health:'здоровья',finance:'денег',travel:'поездок',property:'недвижки / переезда / дома',general:'общего',emotions:'психотерапии',relations:'отношений',habit:'привычки',haircut_money:'стрижки на деньги',buy_tech:'покупки техники',buy_property:'покупки недвижимости',spend_self:'трат на себя',friends:'встречи с друзьями',income_source:'источника дохода',sport:'спорта',meditation:'медитации / книг',wedding:'свадьбы',dentist:'стоматолога',cosmetologist:'косметолога',surgery:'операции'};
     const sphereExplain={
       property:'Это про квартиру, перестановку, уборку, обустройство дома, покупку для дома. Вот там завтра гладко.',
@@ -262,7 +265,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         wins.forEach(w=>{
           html+=`<div style="margin-top:6px;font-family:monospace;font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>${fmtTime(w.start,tz)} — ${fmtTime(w.end,tz)} [начало — конец]</span> <button class="btn small nb" data-start="${w.start}" data-end="${w.end}" data-label="${label}" style="padding:2px 8px;font-size:11px;margin-left:8px">NB</button></div>`;
         });
-        html+=`<div style="margin-top:8px;font-size:13px;color:#333">${sphereExplain[key]||''}</div></div>`;
+        let expl=sphereExplain[key]||'';
+        if(currentMode==='profi'){ try{ const a=Muhurta.ACTIVITIES[key]; if(a) expl=`Профи: титхи ${a.goodTithi.join(',')} ✓ / ${a.badTithi.join(',')} ✗ · накш. ${a.goodNak.join(',')} ✓ / ${a.badNak.join(',')} ✗ · вара ${a.goodVara.join(',')} ✓ / ${a.badVara.join(',')} ✗. `+expl; }catch(e){} }
+        else if(currentMode==='almost') expl='Почти профи: '+expl+' (титхи/накшатра уже учтены).';
+        html+=`<div style="margin-top:8px;font-size:13px;color:#333">${expl}</div></div>`;
       });
     }
 
@@ -405,6 +411,14 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     }catch(e){ alert('Ошибка PDF: '+e.message); }
   });
+  // режим профи/почти/дед
+  const modeSel=document.getElementById('mode-select');
+  if(modeSel){ modeSel.value=currentMode; modeSel.addEventListener('change',()=>{ currentMode=modeSel.value; try{ localStorage.setItem(MODE_KEY, currentMode);}catch(e){} // перерисовать открытый день если есть
+    const dd=document.getElementById('day-detail'); if(dd && dd.innerHTML.trim()){ // пробуем перерисовать последний открытый день
+      // найдём заголовок дня
+      const head=dd.querySelector('.card div'); if(head){ /* просто оставим — при след. тапе применится */ }
+    }
+  }); }
   // mute
   const muteBtn=document.getElementById('mute-btn');
   function refreshMute(){ const m=localStorage.getItem('pc_mute')==='1'; if(muteBtn) muteBtn.textContent=m?'🔕':'🔔'; try{ if(window.AndroidSave) window.AndroidSave.setMute(m); }catch(e){} }
