@@ -133,12 +133,9 @@ public class MainActivity extends Activity {
             String label=intent.getStringExtra("label");
             if(text==null) text="пора поделать";
             if(voice==null) voice=text;
-            // проверка mute
-            try{
-                // читаем из SharedPreferences WebView localStorage нет, читаем через файл настроек
-                // просто проверяем флаг в SharedPreferences
-                if(ctx.getSharedPreferences("pc", Context.MODE_PRIVATE).getBoolean("mute", false)) return;
-            }catch(Throwable ignored){}
+            // проверка mute — только для звука, уведомления всегда приходят
+            boolean isMute=false;
+            try{ isMute=ctx.getSharedPreferences("pc", Context.MODE_PRIVATE).getBoolean("mute", false); }catch(Throwable ignored){}
             // уведомление — совместимо с API 24+
             try{
                 NotificationManager nm=(NotificationManager)ctx.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -159,6 +156,8 @@ public class MainActivity extends Activity {
                 b.setContentIntent(pi);
                 nm.notify((int)System.currentTimeMillis(), b.build());
             }catch(Throwable ignored){}
+            // озвучка — только если не выкл звук
+            if(isMute) return;
             // озвучка — мужской расслабленный (готовые файлы), фолбэк на TTS
             final String ttsText = voice;
             boolean played=false;

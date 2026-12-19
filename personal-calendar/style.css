@@ -147,7 +147,7 @@ tr.current td{background:var(--gold-soft)}
 @media(max-width:760px){
   .form-grid{grid-template-columns:1fr 1fr}
   .two-col{grid-template-columns:1fr}
-  .top{justify-content:center}
+  .top{justify-content:flex-end}
   .hero img{height:150px}
   .gloss{grid-template-columns:1fr}
   .gloss-term{margin-bottom:2px}
