@@ -47,8 +47,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     const today=new Date(); const isCurrentMonth = y===today.getFullYear() && m===today.getMonth();
     const todayD=today.getDate();
-    // красивая шапка месяца
-    let html='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative"><button class="btn small" id="prevM" style="min-width:36px">◀</button><div style="text-align:center;cursor:pointer" id="year-trigger"><div style="font-weight:800;font-size:16px;letter-spacing:.3px">'+MONTHS[m]+' <span style="border-bottom:1px dashed var(--accent);padding-bottom:1px">'+y+'</span></div><div style="font-size:11px;color:#8a8075;letter-spacing:.6px;text-transform:uppercase">выбери день · нажми на год</div></div><button class="btn small" id="nextM" style="min-width:36px">▶</button><div id="year-wheel" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:220px;overflow-y:auto;z-index:10;width:120px;text-align:center"></div></div>';
+    // шапка месяца — без стрелок и подписи, месяц и год — колёса
+    let html='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;justify-content:center;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative"><div style="display:flex;gap:10px;align-items:center;font-weight:800;font-size:16px;letter-spacing:.3px"><span id="month-trigger" style="cursor:pointer;border-bottom:1px dashed var(--accent);padding-bottom:1px">'+MONTHS[m]+'</span><span id="year-trigger" style="cursor:pointer;border-bottom:1px dashed var(--accent);padding-bottom:1px">'+y+'</span></div><div id="month-wheel" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:220px;overflow-y:auto;z-index:10;width:140px;text-align:center"></div><div id="year-wheel" style="display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:220px;overflow-y:auto;z-index:10;width:120px;text-align:center"></div></div>';
     // сетка с weekdays
     html+='<div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.04)">';
     html+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.4px;color:#8a8075;text-transform:uppercase;margin-bottom:8px"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div style="color:#b5534a">Сб</div><div style="color:#b5534a">Вс</div></div>';
@@ -67,8 +67,24 @@ document.addEventListener('DOMContentLoaded',()=>{
     out.querySelectorAll('[data-day]').forEach(el=>{
       el.addEventListener('click',()=> showDay(y,m,parseInt(el.dataset.day,10)));
     });
-    document.getElementById('prevM').onclick=()=>renderGrid(m===0? (y-1):y, m===0?11:m-1);
-    document.getElementById('nextM').onclick=()=>renderGrid(m===11? (y+1):y, m===11?0:m+1);
+    // колесо месяца
+    const mWheel=document.getElementById('month-wheel');
+    const mTrigger=document.getElementById('month-trigger');
+    if(mWheel && mTrigger){
+      mWheel.innerHTML='';
+      for(let mm=0; mm<12; mm++){
+        const d=document.createElement('div');
+        d.textContent=MONTHS[mm];
+        d.style.padding='8px 0';
+        d.style.cursor='pointer';
+        d.style.fontWeight= mm===m?'800':'400';
+        d.style.background= mm===m?'var(--gold-soft)':'transparent';
+        d.style.borderBottom='1px solid var(--border)';
+        d.onclick=()=>{ mWheel.style.display='none'; renderGrid(y,mm); };
+        mWheel.appendChild(d);
+      }
+      mTrigger.onclick=(e)=>{ e.stopPropagation(); if(mWheel) mWheel.style.display= mWheel.style.display==='none'?'block':'none'; if(mWheel.style.display==='block') mWheel.scrollTop=0; if(wheel) wheel.style.display='none'; };
+    }
     // колесо года
     const wheel=document.getElementById('year-wheel');
     const trigger=document.getElementById('year-trigger');
@@ -85,12 +101,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         d.onclick=()=>{ wheel.style.display='none'; renderGrid(yy,m); };
         wheel.appendChild(d);
       }
-      trigger.onclick=()=>{
-        wheel.style.display= wheel.style.display==='none'?'block':'none';
-        if(wheel.style.display==='block') wheel.scrollTop=0;
-      };
-      document.addEventListener('click',function handler(e){
-        if(!wheel.contains(e.target) && !trigger.contains(e.target)){ wheel.style.display='none'; document.removeEventListener('click', handler); }
+      trigger.onclick=(e)=>{ e.stopPropagation(); wheel.style.display= wheel.style.display==='none'?'block':'none'; if(wheel.style.display==='block') wheel.scrollTop=0; if(mWheel) mWheel.style.display='none'; };
+      document.addEventListener('click',(e)=>{
+        if(mWheel && !mWheel.contains(e.target) && !mTrigger.contains(e.target)) mWheel.style.display='none';
+        if(wheel && !wheel.contains(e.target) && !trigger.contains(e.target)) wheel.style.display='none';
       });
     }
   }
