@@ -14,10 +14,20 @@ document.addEventListener('DOMContentLoaded',()=>{
   const btnShow=document.getElementById('btn-show');
   const btnPdf=document.getElementById('btn-pdf');
   function loadProfile(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); }catch(e){ return null; } }
-  function saveProfile(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value})); }catch(e){} }
+  function saveProfile(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({birth:birthEl.value, time:timeEl.value, city:document.getElementById('c-city')?.value||'', cityData:mainCity})); }catch(e){} }
   const saved=loadProfile();
-  if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; }
+  if(saved && saved.birth) { birthEl.value=saved.birth; timeEl.value=saved.time||'12:00'; if(saved.city) try{ document.getElementById('c-city').value=saved.city; }catch(e){} if(saved.cityData){ mainCity=saved.cityData; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; } }
   else { if(birthEl && !birthEl.value) birthEl.value='1984-04-27'; if(timeEl && !timeEl.value) timeEl.value='00:40'; }
+  // — город для основного календаря
+  (function(){
+    const cityEl=document.getElementById('c-city'); if(!cityEl||!window.CitySearch) return;
+    const savedData=saved?.cityData; if(savedData) mainCity=savedData;
+    try{ if(!cityEl.value) cityEl.value=mainCity.label; }catch(e){}
+    function wall(){ const d=(birthEl.value||'').split('-'), t=(timeEl.value||'12:00').split(':'); return {y:+d[0],m:+d[1],d:+d[2],hh:+(t[0]||0),mm:+(t[1]||0)}; }
+    CitySearch.attach(cityEl, { getWall: wall, onPick: (city)=>{ mainCity={lat:city.lat,lon:city.lon,tz:city.tz,offset:city.offset,label:city.label}; lat=mainCity.lat; lon=mainCity.lon; tz=mainCity.offset; saveProfile(); } });
+    function refreshOff(){ if(!mainCity.tz) return; const w=wall(); if(!w.y) return; const off=CitySearch.offsetHoursForWall(w.y,w.m,w.d,w.hh,w.mm,mainCity.tz); if(off!==null){ mainCity.offset=off; lat=mainCity.lat; lon=mainCity.lon; tz=off; } }
+    birthEl?.addEventListener('change', refreshOff); timeEl?.addEventListener('change', refreshOff);
+  })();
   let filterSphere=null;
   function hideInputs(){
     document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none');
@@ -39,8 +49,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'ded'; }catch(e){ return 'ded'; } }
   let currentMode=getMode();
   let lastDay=null;
+  let mainCity={lat:42.07,lon:44.96,tz:'Europe/Moscow',offset:3,label:'Владикавказ'};
   let currentY=2026, currentM=11; // декабрь 2026
-  const lat=43.02, lon=44.68, tz=3;
+  let lat=mainCity.lat, lon=mainCity.lon, tz=mainCity.offset;
   // — группы: первые 7 — ★ Классика, остальные раскиданы по логическим блокам
   const GROUP_DEFS=[
     {id:'classic', label:'Классика', keys:['business','finance','health','education','travel','property','general']},
@@ -636,7 +647,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   let currentChart=null, currentMahaList=[];
   function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
   function renderPeriods(){
-    const p=parseBirth(birthEl.value, timeEl.value);
+    const p=parseBirth(birthEl.value, timeEl.value, mainCity);
     if(!p||!p.y){ periodsOut.innerHTML='Введи дату в календаре'; return; }
     try{
       const chart=Jyotish.computeChart(p);
