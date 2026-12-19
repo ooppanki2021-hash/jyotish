@@ -548,11 +548,26 @@ document.addEventListener('DOMContentLoaded',()=>{
   const compatSavedSel=document.getElementById('cp-saved');
   const btnCompatLoad=document.getElementById('btn-compat-load');
   const btnCompatDel=document.getElementById('btn-compat-del');
-  function parseBirth(dateStr,timeStr){
+  // — города для совместимости
+  let cp1City={lat:42.07,lon:44.96,tz:'Europe/Moscow',offset:3,label:'Владикавказ'}, cp2City={lat:55.75,lon:37.61,tz:'Europe/Moscow',offset:3,label:'Москва'};
+  function attachCompatCity(inputId, getCity, setCity){
+    const el=document.getElementById(inputId); if(!el||!window.CitySearch) return;
+    const dateEl=document.getElementById(inputId.replace('-city','-birth')), timeEl=document.getElementById(inputId.replace('-city','-time'));
+    function wall(){ const d=(dateEl.value||'').split('-'), t=(timeEl.value||'12:00').split(':'); return {y:+d[0],m:+d[1],d:+d[2],hh:+(t[0]||0),mm:+(t[1]||0)}; }
+    CitySearch.attach(el, { getWall: wall, onPick: (city)=>{ setCity({lat:city.lat,lon:city.lon,tz:city.tz,offset:city.offset,label:city.label}); } });
+    // пересчёт пояса при смене даты/времени
+    function refreshOff(){ const c=getCity(); if(!c.tz) return; const w=wall(); if(!w.y) return; const off=CitySearch.offsetHoursForWall(w.y,w.m,w.d,w.hh,w.mm,c.tz); if(off!==null) c.offset=off; }
+    dateEl?.addEventListener('change', refreshOff); timeEl?.addEventListener('change', refreshOff);
+  }
+  attachCompatCity('cp1-city', ()=>cp1City, (v)=>{ cp1City=v; }); attachCompatCity('cp2-city', ()=>cp2City, (v)=>{ cp2City=v; });
+  // дефолтные подписи
+  try{ document.getElementById('cp1-city').value=cp1City.label; document.getElementById('cp2-city').value=cp2City.label; }catch(e){}
+  function parseBirth(dateStr,timeStr, city){
     if(!dateStr) return null;
     const [y,m,d]=dateStr.split('-').map(Number);
     const [hh,mm]=(timeStr||'12:00').split(':').map(Number);
-    return {y,m,d,hh,mm,tz:3,lat:43.02,lon:44.68};
+    const c=city||{lat:43.02,lon:44.68,offset:3};
+    return {y,m,d,hh,mm,tz:c.offset!=null?c.offset:3,lat:c.lat,lon:c.lon};
   }
   function loadCompatList(){ try{ return JSON.parse(localStorage.getItem(COMPAT_LIST_KEY)||'[]'); }catch(e){return []} }
   function saveCompatList(list){ try{ localStorage.setItem(COMPAT_LIST_KEY, JSON.stringify(list)); }catch(e){} }
@@ -562,17 +577,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   refreshCompatList();
   function saveCompat(){
-    const it={n1:document.getElementById('cp1-name').value, b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, n2:document.getElementById('cp2-name').value, b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value};
+    const it={n1:document.getElementById('cp1-name').value, b1:document.getElementById('cp1-birth').value, t1:document.getElementById('cp1-time').value, c1:document.getElementById('cp1-city').value, n2:document.getElementById('cp2-name').value, b2:document.getElementById('cp2-birth').value, t2:document.getElementById('cp2-time').value, c2:document.getElementById('cp2-city').value, city1:cp1City, city2:cp2City};
     if(!it.b1||!it.b2) return;
     const list=loadCompatList();
     // не дублировать одинаковую пару
-    if(!list.some(x=> x.b1===it.b1 && x.b2===it.b2 && x.t1===it.t1 && x.t2===it.t2)){
+    if(!list.some(x=> x.b1===it.b1 && x.b2===it.b2 && x.t1===it.t1 && x.t2===it.t2 && x.c1===it.c1 && x.c2===it.c2)){
       list.push(it); if(list.length>20) list.shift(); saveCompatList(list); refreshCompatList();
     }
   }
   btnCompatLoad?.addEventListener('click',()=>{
     const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
-    const it=list[idx]; document.getElementById('cp1-name').value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp2-name').value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00';
+    const it=list[idx]; document.getElementById('cp1-name').value=it.n1||''; document.getElementById('cp1-birth').value=it.b1||''; document.getElementById('cp1-time').value=it.t1||'12:00'; document.getElementById('cp1-city').value=it.c1||''; document.getElementById('cp2-name').value=it.n2||''; document.getElementById('cp2-birth').value=it.b2||''; document.getElementById('cp2-time').value=it.t2||'12:00'; document.getElementById('cp2-city').value=it.c2||''; if(it.city1) cp1City=it.city1; if(it.city2) cp2City=it.city2;
   });
   btnCompatDel?.addEventListener('click',()=>{
     const list=loadCompatList(); const idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
@@ -581,8 +596,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   function fmtDate(d){ return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); }
   btnCompat?.addEventListener('click',()=>{
     saveCompat();
-    const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value);
-    const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value);
+    const p1=parseBirth(document.getElementById('cp1-birth').value, document.getElementById('cp1-time').value, cp1City);
+    const p2=parseBirth(document.getElementById('cp2-birth').value, document.getElementById('cp2-time').value, cp2City);
     const n1=document.getElementById('cp1-name').value||'Она';
     const n2=document.getElementById('cp2-name').value||'Он';
     if(!p1||!p2){ compatOut.innerHTML='<span style="color:red">Заполни обе даты</span>'; return; }
