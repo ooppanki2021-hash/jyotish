@@ -303,6 +303,8 @@ document.addEventListener('DOMContentLoaded',()=>{
             html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: ${why}. Для ${label} это как гармония Венеры с Юпитером — красота дела дружит с ростом.</div>`;
           } else if(currentMode==='almost'){
             html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: день и стоянка благоприятны для ${label} — вне тяжёлого времени, ${w.tithi||''} / ${w.nak||''}.</div>`;
+          } else {
+            html+=`<div style="margin-top:2px;font-size:11px;color:#5a4a3a;line-height:1.4">Почему: в этот день всё складывается ровно, поэтому для ${label} — удачно и спокойно.</div>`;
           }
         });
         let expl='';
