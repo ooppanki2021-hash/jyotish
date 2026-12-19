@@ -7,13 +7,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <nav class="tabs" id="tabs">
+<header class="top" style="padding:6px 12px;min-height:38px">
+  <div style="flex:1"></div>
+  <nav class="tabs" id="tabs" style="margin-left:auto">
     <button class="tab active" data-tab="calendar">🗓️</button>
     <button class="tab" data-tab="compat">💞</button>
     <button class="tab" data-tab="periods">⏳</button>
+    <button class="tab" id="mute-btn" title="Выкл звук" style="min-width:38px">🔔</button>
   </nav>
-  <button id="mute-btn" title="Выкл звук" style="margin-left:auto;background:transparent;border:1px solid var(--border);border-radius:20px;padding:6px 10px;cursor:pointer">🔔</button>
 </header>
 <main>
   <section class="panel active" id="tab-calendar">

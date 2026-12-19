@@ -143,13 +143,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     // заметки на день
     const nkey=notesKey(y,m,d);
     const notesArr=(loadNotes()[nkey]||[]);
-    let notesHtml=`<div style="margin-top:14px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:10px"><div style="font-weight:700;font-size:14px">Заметки / напоминания — ${notesArr.length?notesArr.length+' шт.':'пока пусто'}</div>`;
+    let notesHtml=`<div style="margin-top:14px;padding:14px;background:#fff;border:1px solid var(--border);border-radius:10px"><div style="font-weight:700;font-size:15px">Заметки / напоминания — ${notesArr.length?notesArr.length+' шт.':'пока пусто'}</div>`;
     if(notesArr.length){
       notesArr.forEach((t,i)=>{
-        notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e6dccf;font-size:13px"><span>${t}</span><button class="btn small" data-del="${i}" style="padding:4px 8px;font-size:12px">×</button></div>`;
+        notesHtml+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e6dccf;font-size:15px"><span style="line-height:1.4">${t}</span><button class="btn small" data-del="${i}" style="padding:6px 10px;font-size:14px">×</button></div>`;
       });
     }
-    notesHtml+=`<div style="display:flex;gap:8px;margin-top:8px"><input id="note-input" placeholder="напиши заметку..." style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px"><button class="btn small" id="note-add">+ Добавить</button></div></div>`;
+    notesHtml+=`<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><textarea id="note-input" rows="2" placeholder="напиши заметку..." style="flex:1;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:16px;min-height:48px;resize:vertical;line-height:1.4"></textarea><button class="btn small" id="note-add" style="padding:12px 16px;font-size:14px;white-space:nowrap">+ Добавить</button></div></div>`;
     if(supported.length===0){
       html+=`<div style="margin:10px 0;font-size:14px">Завтра ни один тип дел не поддержан — день для отдыха и подготовки, доделай текущее.</div>`;
     } else {
