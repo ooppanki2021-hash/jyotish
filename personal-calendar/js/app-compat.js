@@ -605,7 +605,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       const c1=Jyotish.computeChart(p1);
       const c2=Jyotish.computeChart(p2);
       const res=Compat.ashtakoota(c1,c2,n1,n2);
-      let html=`<div style="font-weight:700;margin-bottom:8px">Итог: ${res.total.toFixed(1)} / 36 — ${res.verdict}</div>`;
+      const city1Label=document.getElementById('cp1-city').value||cp1City.label, city2Label=document.getElementById('cp2-city').value||cp2City.label;
+      let html=`<div style="font-size:12px;color:#666;margin-bottom:6px">${n1} — ${city1Label} · ${p1.y}-${String(p1.m).padStart(2,'0')}-${String(p1.d).padStart(2,'0')} ${String(p1.hh).padStart(2,'0')}:${String(p1.mm).padStart(2,'0')} | ${n2} — ${city2Label} · ${p2.y}-${String(p2.m).padStart(2,'0')}-${String(p2.d).padStart(2,'0')} ${String(p2.hh).padStart(2,'0')}:${String(p2.mm).padStart(2,'0')}</div>`;
+      html+=`<div style="font-weight:700;margin-bottom:8px">Итог: ${res.total.toFixed(1)} / 36 — ${res.verdict}</div>`;
       html+='<div style="display:grid;gap:6px">';
       res.kutas.forEach(k=>{
         const color=k.score>=k.max*0.6?'green':(k.score===0?'#b00':'#b58900');
