@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       html+=`<div data-day="${d}" style="position:relative;border-radius:10px;padding:12px 2px;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:.15s;${col}${isToday?'':';border:1px solid var(--border);background:#fff'}">${d}${badge}</div>`;
     }
     html+='</div></div><div id="day-detail" style="margin-top:14px"></div>';
-    html+='<div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn small" id="goPrevYear">‹ год назад</button><button class="btn small" id="goNextYear">год вперёд ›</button></div>';
+
     out.innerHTML=html;
     out.querySelectorAll('[data-day]').forEach(el=>{
       el.addEventListener('click',()=> showDay(y,m,parseInt(el.dataset.day,10)));
