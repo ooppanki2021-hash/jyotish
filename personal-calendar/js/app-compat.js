@@ -632,8 +632,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   // ===== Совместимость =====
   const btnCompat=document.getElementById('btn-compat');
   const compatOut=document.getElementById('compat-out');
-  const btnCompatLoadOna=document.getElementById('btn-compat-load-ona');
-  const btnCompatLoadOn=document.getElementById('btn-compat-load-on');
   const btnCompatDel=document.getElementById('btn-compat-del');
   // — города для совместимости
   let cp1City={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''}, cp2City={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''};
@@ -664,17 +662,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(b1) savePerson(n1, b1, t1, c1, cp1City);
     if(b2) savePerson(n2, b2, t2, c2, cp2City);
   }
-  function loadPersonTo(side){
-    var list=loadPersonList(); var idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
-    var it=list[idx];
-    if(side==='ona'){
-      var nEl=document.getElementById('cp1-name'); if(nEl) nEl.value=it.name||''; document.getElementById('cp1-birth').value=it.birth||''; document.getElementById('cp1-time').value=it.time||'12:00'; document.getElementById('cp1-city').value=it.city||''; if(it.cityData) cp1City=it.cityData;
-    } else {
-      var nEl2=document.getElementById('cp2-name'); if(nEl2) nEl2.value=it.name||''; document.getElementById('cp2-birth').value=it.birth||''; document.getElementById('cp2-time').value=it.time||'12:00'; document.getElementById('cp2-city').value=it.city||''; if(it.cityData) cp2City=it.cityData;
-    }
-  }
-  if(btnCompatLoadOna) btnCompatLoadOna.addEventListener('click', function(){ loadPersonTo('ona'); });
-  if(btnCompatLoadOn) btnCompatLoadOn.addEventListener('click', function(){ loadPersonTo('on'); });
   if(btnCompatDel) btnCompatDel.addEventListener('click',function(){
     var list=loadPersonList(); var idx=compatSavedSel.value; if(idx===''||!list[idx]) return;
     list.splice(parseInt(idx,10),1); savePersonList(list); refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
