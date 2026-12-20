@@ -148,18 +148,33 @@ document.addEventListener('DOMContentLoaded',()=>{
   function hideInputs(){
     try{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none'); }catch(e){}
     if(!document.getElementById('btn-edit-bar')){
-      const bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='6px'; bar.style.padding='4px'; bar.style.background='transparent'; bar.style.maxWidth='280px';
-      const b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px'; b.onclick=()=>{ try{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display=''); }catch(e){} bar.remove(); };
-      const sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
-      // — optgroup по GROUP_DEFS, первые 7 Классика выделены
-      sel.innerHTML='<option value=\"\">Найти</option>'+GROUP_DEFS.map(g=>`<optgroup label=\"${g.label}\">`+g.keys.map(k=>{const a=activities.find(x=>x.key===k); return a? `<option value=\"${a.key}\">${a.label}</option>`:'';}).join('')+'</optgroup>').join('');
-      sel.onchange=()=>{ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
-      bar.appendChild(b); bar.appendChild(sel);
-      document.getElementById('cal-input-card').prepend(bar);
-      // восстановить выбор
-      if(filterSphere) sel.value=filterSphere;
+      var bar=document.createElement('div'); bar.id='btn-edit-bar'; bar.style.display='flex'; bar.style.gap='8px'; bar.style.alignItems='center'; bar.style.marginBottom='6px'; bar.style.padding='4px'; bar.style.background='transparent'; bar.style.maxWidth='280px';
+      var b=document.createElement('button'); b.id='btn-edit'; b.className='btn small'; b.textContent='Дата'; b.style.flex='1'; b.style.padding='8px 0'; b.style.textAlign='center'; b.style.borderRadius='10px'; b.style.fontSize='13px';
+      b.onclick=function(){ try{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(function(el){ el.style.display=''; }); }catch(e){} try{ bar.remove(); }catch(e){} };
+      bar.appendChild(b);
+      try{ document.getElementById('cal-input-card').prepend(bar); }catch(e){ try{ document.getElementById('cal-input-card').insertBefore(bar, document.getElementById('cal-input-card').firstChild); }catch(e2){} }
+      // фильтр "Найти" добавим позже, когда GROUP_DEFS готов
+      setTimeout(function(){
+        try{
+          if(!document.getElementById('sphere-filter') && window.GROUP_DEFS){
+            var sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
+            sel.innerHTML='<option value="">Найти</option>'+GROUP_DEFS.map(function(g){ return '<optgroup label="'+g.label+'">'+g.keys.map(function(k){ var a=activities.find(function(x){return x.key===k}); return a? '<option value="'+a.key+'">'+a.label+'</option>':''; }).join('')+'</optgroup>'; }).join('');
+            sel.onchange=function(){ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
+            bar.appendChild(sel);
+            if(filterSphere) sel.value=filterSphere;
+          }
+        }catch(e){}
+      }, 100);
     }
   }
+  // глобальный фолбэк для кнопки — сработает даже если addEventListener не навесился
+  window.showCal=function(){
+    try{ saveProfile(); }catch(e){}
+    try{ var n=nameEl? nameEl.value:''; var cEl=document.getElementById('c-city'); var c=cEl?cEl.value:''; savePerson(n, birthEl.value, timeEl.value, c, mainCity); }catch(e){}
+    try{ hideInputs(); }catch(e){}
+    try{ renderGrid(2026,11); }catch(e){ alert('Ошибка календаря: '+e.message); }
+    setTimeout(function(){ try{ renderPeriods(); }catch(e){} }, 150);
+  };
   // режим профи/почти/дед — глобально для showDay и селекта
   const MODE_KEY='pc_mode_v1';
   function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'ded'; }catch(e){ return 'ded'; } }
