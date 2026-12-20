@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мой календарь</title>
 <link rel="stylesheet" href="style.css">
+<script>
+try{
+  var _s=localStorage.getItem('pc_profile_v2');
+  if(_s){ try{ var _j=JSON.parse(_s); if(_j&&_j.birth){ document.documentElement.setAttribute('data-has-profile','1'); } }catch(e){} }
+}catch(e){}
+</script>
+<style>
+html[data-has-profile="1"] #cal-input-card label,
+html[data-has-profile="1"] #cal-input-card .form-actions{ display:none !important; }
+</style>
 </head>
 <body>
 <header class="top" style="padding:6px 12px;min-height:38px;justify-content:space-between;display:flex;align-items:center">
@@ -34,6 +44,7 @@
       <div id="cal-out"></div>
     </div>
   </section>
+  <div style="text-align:center;font-size:10px;color:#999;margin:4px 0">v1.4.33</div>
   <section class="panel" id="tab-compat">
     <div class="card">
       <h2>Совместимость</h2>
