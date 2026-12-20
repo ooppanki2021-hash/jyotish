@@ -1,0 +1,4 @@
+PRIVATE BACKUP — DO NOT UPLOAD OR SHARE.
+This archive includes historical Android signing material. It is considered compromised.
+Use only as a private backup; do not use it for a trusted public release.
+No GitHub access token is included.
