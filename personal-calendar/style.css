@@ -401,3 +401,10 @@ table.mtable th{background:var(--gold-soft);font-weight:600}
 .route-body th{background:var(--gold-soft);font-weight:600}
 .route-body hr{border:none;border-top:1px solid var(--border);margin:14px 0}
 .route-body em{color:var(--muted)}
+
+/* Две соседние основные кнопки календаря */
+.calendar-actions-main{display:flex;gap:8px;width:100%;max-width:430px;position:relative;flex-wrap:nowrap}
+.calendar-actions-main .btn{flex:1 1 0;min-width:0;padding:10px 4px;font-size:13px;white-space:nowrap}
+.calendar-actions-main #btn-show{flex:1.7 1 0}
+.calendar-actions-main #btn-saved{flex:1 1 0}
+@media(max-width:380px){.calendar-actions-main .btn{font-size:12px;padding-left:3px;padding-right:3px}}

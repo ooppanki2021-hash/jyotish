@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Сборка APK «Джйотиш 2» из этого репозитория.
-# Использование: KSPASS=<пароль кейстора> bash apk-src/build_apk.sh <versionCode> <versionName> <путь-к-jyotish2.keystore> <путь-к-out.apk>
-# Кейстор и пароль ВЫДАЁТ ПОЛЬЗОВАТЕЛЬНИЦА (в репозитории их нет). Отпечаток её сертификата:
-# 82cf7a8d4e42441cb9250a59259238d444397590aabbec1333b5f3dbbf9b127f — другой ключ = обновление не встанет.
+# Сборка APK «Персональный календарь» (ru.calendar.personal).
+# Использование: KSPASS=<локальный пароль keystore> bash apk-src/build_apk.sh <versionCode> <versionName> <путь-к-keystore> <путь-к-out.apk>
+# Keystore и пароль — секреты подписи: передавайте их только локально и никогда не коммитьте в публичный репозиторий.
 set -e
 VC=${1:?versionCode}; VN=${2:?versionName}; KS=${3:?keystore}; OUT=${4:?out apk}
 : ${KSPASS:?environment KSPASS (keystore password)}
@@ -15,7 +14,7 @@ if [ ! -f "$AJ" ]; then mkdir -p "$REPO/apk-src/lib" /tmp/p30x; curl -sSLo /tmp/
 sed -e "s/@VC@/$VC/" -e "s/@VN@/$VN/" "$REPO/apk-src/AndroidManifest.xml" > "$W/AndroidManifest.xml"
 cp "$REPO/apk-src/MainActivity.java" "$W/src/ru/calendar/personal/"
 for d in "drawable-mdpi-v4 48" "drawable-hdpi-v4 72" "drawable-xhdpi-v4 96" "drawable-xxhdpi-v4 144" "drawable-xxxhdpi-v4 192" "drawable 48"; do set -- $d; mkdir -p "$W/res/$1"; convert "$REPO/apk-src/icon_src.png" -resize "$2x$2" "$W/res/$1/ic_launcher.png"; done
-cp "$REPO/index.html" "$REPO/style.css" "$REPO/README.md" "$W/assets/"
+cp "$REPO/index.html" "$REPO/style.css" "$W/assets/"
 cp -r "$REPO/js" "$REPO/img" "$W/assets/"
 cp "$REPO/tools/app-bridge.js" "$REPO/tools/build_cities.py" "$W/assets/tools/"
 for f in "$REPO"/voice_*.mp3; do [ -f "$f" ] && cp "$f" "$W/assets/"; done

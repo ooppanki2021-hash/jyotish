@@ -1,13 +1,31 @@
-# Мой календарь — ru.calendar.personal
+# Персональный календарь — Android APK
 
-**APK:** PersonalCalendar-1.4.4.apk — VC49 VN1.4.4 platform11/30 SHA256 033e081e8fd3180f5bfdd6700b4b64594f219146638a9ae137c354fedc34def5 keystore calendar-apk2.keystore KSPASS=calendar123
+Офлайн-приложение для Android WebView: ведический календарь мухурты, совместимость и периоды Вимшоттари. Подробное описание функций — [`RESUME-APK-1.4.39.md`](RESUME-APK-1.4.39.md).
 
-**Сборка:** `KSPASS=calendar123 bash apk-src/build_apk.sh 49 1.4.4 /home/user/calendar-apk2.keystore /home/user/PersonalCalendar-1.4.4.apk`
+> **Важно: только для тестирования.** APK 1.4.39 подписан историческим ключом, который следует считать скомпрометированным. Не распространяйте эту сборку как безопасный публичный релиз. Для нового доверенного релиза потребуется новая подпись; переход может потребовать переустановки или отдельной миграции приложения.
 
-**Что есть:**
-- 22 сферы в `js/muhurta.js` ACTIVITIES (habit/haircut_money/buy_tech/buy_property/spend_self/friends/income_source/sport/meditation/wedding/dentist/cosmetologist/surgery + 7 базовых + Психотерапия(emotions)/Отношения)
-- Зелёная подсветка `windows>0`, красная когда 2 из 3 плохих (tBad&&nBad||tBad&&vBad||nBad&&vBad), голубая для заметок. Приоритет: today > green+note gradient > red #ffebee > green #e6f4ea > blue
-- Режим `профи/почти/дед` — `<select id="mode-select">` слева в header 78px, `localStorage pc_mode_v1`, пояснения в `js/app-compat.js` sphereExplain (бабушкины) + профи префикс из Muhurta.ACTIVITIES
-- Совместимость, периоды, PDF на год (jspdf.umd.min.js), уведомления NB 2 AlarmManager, голос, заметки
+## Текущий артефакт
 
-**Где править:** сетка `js/app-compat.js` renderGrid, пояснения там же, сферы `js/muhurta.js` + `js/app-compat.js` SPHERE_GROUPS/sphereNames.
+- APK: `PersonalCalendar-1.4.39.apk`
+- Package: `ru.calendar.personal`
+- Version: `1.4.39` / versionCode `84`
+- Минимальный Android API: 24; target API: 33
+- SHA-256: см. [`APK-SHA256SUMS.txt`](APK-SHA256SUMS.txt)
+- Полный архив проекта: [`PersonalCalendar-1.4.39-clean.zip`](PersonalCalendar-1.4.39-clean.zip)
+
+## Состав приложения
+
+- `index.html`, `style.css` — интерфейс;
+- `js/` — календарные расчёты, астрономия, совместимость, периоды и PDF;
+- `js/cities.js`, `js/citysearch.js` — автономный поиск городов и часовых поясов;
+- `img/`, `voice_*.mp3` — локальные изображения и аудио;
+- `apk-src/` — Android WebView-обвязка, манифест, иконка и скрипт сборки;
+- `tools/` — вспомогательные файлы.
+
+Приложение не требует серверной части или аккаунта; профиль, список людей, режим, заметки и настройки звука хранятся локально на устройстве.
+
+## Сборка
+
+`apk-src/build_apk.sh <versionCode> <versionName> <keystore-path> <output.apk>`
+
+Пароль подписи передаётся только локально через переменную окружения `KSPASS`. **Не добавляйте keystore, пароли или GitHub-токены в репозиторий, README или APK.** Keystore нужен только для подписи новых сборок и должен храниться отдельно от публичного кода.

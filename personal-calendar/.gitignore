@@ -1,0 +1,12 @@
+# Android signing credentials — never commit these files
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+
+# Local build outputs and downloaded Android SDK components
+/apk-src/work/
+/apk-src/bt/
+/apk-src/lib/
+/apk-src/local.properties

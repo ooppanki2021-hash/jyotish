@@ -17,6 +17,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const out=document.getElementById('cal-out');
   const btnShow=document.getElementById('btn-show');
   const btnPdf=document.getElementById('btn-pdf');
+  // Состояние календаря должно существовать до восстановления профиля.
+  // В противном случае сохранённый cityData обращается к let в TDZ и
+  // прерывает весь запуск приложения при повторном открытии.
+  let mainCity={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''};
+  let lat=mainCity.lat, lon=mainCity.lon, tz=mainCity.offset;
+  let currentY=2026, currentM=11; // декабрь 2026
   function loadProfile(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'); }catch(e){ return null; } }
   function saveProfile(){ try{ var cEl=document.getElementById('c-city'); var cVal=cEl?cEl.value:''; var nVal=nameEl?nameEl.value:''; localStorage.setItem(STORAGE_KEY, JSON.stringify({name:nVal, birth:birthEl.value, time:timeEl.value, city:cVal, cityData:mainCity})); }catch(e){} }
   const saved=loadProfile();
@@ -39,8 +45,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   var compatSavedSel=document.getElementById('cp-saved');
   var btnCalLoad=document.getElementById('btn-cal-load');
   var btnCalDel=document.getElementById('btn-cal-del');
-  function loadPersonList(){ try{ return JSON.parse(localStorage.getItem(PERSON_KEY)||'[]'); }catch(e){return []} }
-  function savePersonList(l){ try{ localStorage.setItem(PERSON_KEY, JSON.stringify(l)); }catch(e){} }
+  function loadPersonList(){ try{ var list=JSON.parse(localStorage.getItem(PERSON_KEY)||'[]'); return Array.isArray(list)?list:[]; }catch(e){return []} }
+  function savePersonList(l){ try{ localStorage.setItem(PERSON_KEY, JSON.stringify(l)); return true; }catch(e){return false} }
+  function personKey(it){ return JSON.stringify([it.name||'',it.birth||'',it.time||'',it.city||'']); }
   function refreshPersonSelect(sel){
     if(!sel) return;
     var list=loadPersonList(); sel.innerHTML='<option value="">— выбери —</option>';
@@ -77,7 +84,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   (function(){
     var picker=null;
     function hidePicker(){ if(picker){ picker.remove(); picker=null; } }
-    function showPicker(inputEl, side){
+    function showPicker(inputEl, side, anchorEl){
       hidePicker();
       var list=loadPersonList(); if(!list.length) return;
       picker=document.createElement('div');
@@ -101,15 +108,29 @@ document.addEventListener('DOMContentLoaded',()=>{
           }
           hidePicker();
         });
-        var del=document.createElement('span'); del.textContent='✕'; del.style.padding='2px 6px'; del.style.color='#a00'; del.style.fontSize='14px'; del.style.cursor='pointer';
+        var del=document.createElement('button'); del.type='button'; del.textContent='×';
+        del.setAttribute('aria-label','Удалить из сохранённых'); del.title='Удалить из сохранённых';
+        del.style.flex='0 0 40px'; del.style.width='40px'; del.style.height='40px'; del.style.minWidth='40px';
+        del.style.padding='0'; del.style.border='0'; del.style.borderRadius='50%'; del.style.background='transparent';
+        del.style.color='#a00'; del.style.fontSize='22px'; del.style.lineHeight='1'; del.style.cursor='pointer';
+        del.style.display='inline-flex'; del.style.alignItems='center'; del.style.justifyContent='center'; del.style.touchAction='manipulation';
         del.addEventListener('click', function(e){
-          e.stopPropagation();
-          var cur=loadPersonList(); cur.splice(i,1); savePersonList(cur); hidePicker(); showPicker(inputEl, side);
+          e.preventDefault(); e.stopPropagation();
+          var cur=loadPersonList(); var key=personKey(it);
+          var idx=cur.findIndex(function(x){ return personKey(x)===key; });
+          if(idx<0){ hidePicker(); showPicker(inputEl, side, anchorEl); return; }
+          cur.splice(idx,1);
+          if(!savePersonList(cur)){ alert('Не удалось удалить сохранённую запись.'); return; }
+          refreshPersonSelect(calSavedSel); refreshPersonSelect(compatSavedSel);
+          hidePicker(); showPicker(inputEl, side, anchorEl);
         });
         row.appendChild(txt); row.appendChild(del);
         picker.appendChild(row);
       });
-      var wrap=inputEl.parentElement; if(!wrap.style.position) wrap.style.position='relative';
+      var anchor=anchorEl||inputEl;
+      var wrap=anchor&&anchor.parentElement;
+      if(!wrap) return;
+      if(!wrap.style.position) wrap.style.position='relative';
       wrap.appendChild(picker);
     }
     function attach(inputId, side){
@@ -118,7 +139,13 @@ document.addEventListener('DOMContentLoaded',()=>{
       el.addEventListener('click', function(){ showPicker(el, side); });
     }
     attach('c-name','main'); attach('cp1-name','ona'); attach('cp2-name','on');
-    document.addEventListener('click', function(e){ if(picker && !picker.contains(e.target) && e.target.id!=='c-name' && e.target.id!=='cp1-name' && e.target.id!=='cp2-name') hidePicker(); });
+    var savedButton=document.getElementById('btn-saved');
+    if(savedButton) savedButton.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(!loadPersonList().length){ alert('Сохранённых записей пока нет.'); return; }
+      showPicker(nameEl,'main',savedButton);
+    });
+    document.addEventListener('click', function(e){ if(picker && !picker.contains(e.target) && e.target.id!=='c-name' && e.target.id!=='cp1-name' && e.target.id!=='cp2-name' && e.target.id!=='btn-saved') hidePicker(); });
   })();
   // — имя и карта из календаря подтягиваются в совместимость (Она)
   function syncNameToCompat(){
@@ -145,6 +172,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   var _ct=document.querySelector('[data-tab=\"compat\"]'); if(_ct) _ct.addEventListener('click', syncNameToCompat);
   let filterSphere=null;
+  function reportCalendarError(error){
+    var message=error&&error.message ? error.message : String(error||'неизвестная ошибка');
+    if(out){
+      var notice=document.createElement('div');
+      notice.style.cssText='padding:10px 12px;border:1px solid #ef9a9a;border-radius:10px;background:#ffebee;color:#b71c1c;font-size:13px';
+      notice.textContent='Не удалось открыть календарь: '+message;
+      out.innerHTML=''; out.appendChild(notice);
+    }
+    try{ if(window.console&&console.error) console.error('Personal calendar error:',error); }catch(e){}
+  }
   function hideInputs(){
     try{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(el=>el.style.display='none'); }catch(e){}
     if(!document.getElementById('btn-edit-bar')){
@@ -153,36 +190,30 @@ document.addEventListener('DOMContentLoaded',()=>{
       b.onclick=function(){ try{ document.getElementById('cal-input-card').querySelectorAll('label, .form-actions').forEach(function(el){ el.style.display=''; }); }catch(e){} try{ bar.remove(); }catch(e){} };
       bar.appendChild(b);
       try{ document.getElementById('cal-input-card').prepend(bar); }catch(e){ try{ document.getElementById('cal-input-card').insertBefore(bar, document.getElementById('cal-input-card').firstChild); }catch(e2){} }
-      // фильтр "Найти" добавим позже, когда GROUP_DEFS готов
-      setTimeout(function(){
-        try{
-          if(!document.getElementById('sphere-filter') && window.GROUP_DEFS){
-            var sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
-            sel.innerHTML='<option value="">Найти</option>'+GROUP_DEFS.map(function(g){ return '<optgroup label="'+g.label+'">'+g.keys.map(function(k){ var a=activities.find(function(x){return x.key===k}); return a? '<option value="'+a.key+'">'+a.label+'</option>':''; }).join('')+'</optgroup>'; }).join('');
-            sel.onchange=function(){ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
-            bar.appendChild(sel);
-            if(filterSphere) sel.value=filterSphere;
-          }
-        }catch(e){}
-      }, 100);
+      // К этому моменту GROUP_DEFS и activities уже созданы.
+      if(!document.getElementById('sphere-filter')){
+        var sel=document.createElement('select'); sel.id='sphere-filter'; sel.className='btn small'; sel.style.flex='1'; sel.style.padding='8px 0'; sel.style.textAlign='center'; sel.style.borderRadius='10px'; sel.style.fontSize='13px'; sel.style.textAlignLast='center';
+        sel.innerHTML='<option value="">Найти</option>'+GROUP_DEFS.map(function(g){ return '<optgroup label="'+g.label+'">'+g.keys.map(function(k){ var a=activities.find(function(x){return x.key===k}); return a? '<option value="'+a.key+'">'+a.label+'</option>':''; }).join('')+'</optgroup>'; }).join('');
+        sel.onchange=function(){ filterSphere= sel.value || null; renderGrid(currentY, currentM); };
+        bar.appendChild(sel);
+        if(filterSphere) sel.value=filterSphere;
+      }
     }
   }
-  // глобальный фолбэк для кнопки — сработает даже если addEventListener не навесился
+  // Единственная точка запуска календаря: без второго inline-обработчика,
+  // который раньше рисовал сетку повторно при каждом нажатии.
   window.showCal=function(){
     try{ saveProfile(); }catch(e){}
-    try{ var n=nameEl? nameEl.value:''; var cEl=document.getElementById('c-city'); var c=cEl?cEl.value:''; savePerson(n, birthEl.value, timeEl.value, c, mainCity); }catch(e){}
+    try{ saveCalCurrent(); }catch(e){}
     try{ hideInputs(); }catch(e){}
-    try{ renderGrid(2026,11); }catch(e){ alert('Ошибка календаря: '+e.message); }
-    setTimeout(function(){ try{ renderPeriods(); }catch(e){} }, 150);
+    try{ renderGrid(2026,11); }catch(e){ reportCalendarError(e); }
+    setTimeout(function(){ try{ renderPeriods(); }catch(e){ reportCalendarError(e); } }, 150);
   };
   // режим профи/почти/дед — глобально для showDay и селекта
   const MODE_KEY='pc_mode_v1';
   function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'ded'; }catch(e){ return 'ded'; } }
   let currentMode=getMode();
   let lastDay=null;
-  let mainCity={lat:43.02,lon:44.68,tz:'Europe/Moscow',offset:3,label:''};
-  let currentY=2026, currentM=11; // декабрь 2026
-  let lat=mainCity.lat, lon=mainCity.lon, tz=mainCity.offset;
   // — группы: первые 7 — ★ Классика, остальные раскиданы по логическим блокам
   const GROUP_DEFS=[
     {id:'classic', label:'Классика', keys:['business','finance','health','education','travel','property','general']},
@@ -574,13 +605,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
-  if(btnShow) btnShow.addEventListener('click',function(){
-    try{ saveProfile(); }catch(e){}
-    try{ saveCalCurrent(); }catch(e){}
-    try{ hideInputs(); }catch(e){}
-    try{ renderGrid(2026,11); }catch(e){ alert('Ошибка календаря: '+e.message); }
-    setTimeout(function(){ try{ renderPeriods(); }catch(e){} }, 100);
-  });
+  if(btnShow) btnShow.addEventListener('click',window.showCal);
   if(btnPdf) btnPdf.addEventListener('click',function(){
     try{
       const year=currentY||new Date().getFullYear();
@@ -681,13 +706,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     }
   }catch(e){}
-  function tryShowSaved(){
-    try{ var hasBirth = birthEl && birthEl.value; if(hasBirth){ hideInputs(); } renderGrid(2026,11); if(hasBirth) setTimeout(function(){ try{ renderPeriods(); }catch(e){} }, 300); }catch(e){ try{ renderGrid(2026,11); }catch(e2){} }
-  }
-  if(saved && saved.birth){ try{ hideInputs(); }catch(e){} }
-  try{ renderGrid(2026,11); }catch(e){}
-  // страховка — если данные есть, но hide не сработал, показать через 200мс
-  setTimeout(tryShowSaved, 200);
+  if(saved && saved.birth){ try{ hideInputs(); }catch(e){ reportCalendarError(e); } }
+  // Рисуем сетку один раз. Повторная отложенная отрисовка была лишней:
+  // она дублировала обработчики свайпа/календаря и скрывала настоящую ошибку.
+  try{ renderGrid(2026,11); }catch(e){ reportCalendarError(e); }
 
   // ===== Совместимость =====
   const btnCompat=document.getElementById('btn-compat');
