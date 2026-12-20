@@ -560,10 +560,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     detail.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
   if(btnShow) btnShow.addEventListener('click',function(){
-    saveProfile(); try{ saveCalCurrent(); }catch(e){}
-    hideInputs();
-    renderGrid(2026,11);
-    setTimeout(renderPeriods, 100);
+    try{ saveProfile(); }catch(e){}
+    try{ saveCalCurrent(); }catch(e){}
+    try{ hideInputs(); }catch(e){}
+    try{ renderGrid(2026,11); }catch(e){ alert('Ошибка календаря: '+e.message); }
+    setTimeout(function(){ try{ renderPeriods(); }catch(e){} }, 100);
   });
   if(btnPdf) btnPdf.addEventListener('click',function(){
     try{
@@ -665,8 +666,13 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     }
   }catch(e){}
-  if(saved && saved.birth){ hideInputs(); }
-  renderGrid(2026,11);
+  function tryShowSaved(){
+    try{ var hasBirth = birthEl && birthEl.value; if(hasBirth){ hideInputs(); } renderGrid(2026,11); if(hasBirth) setTimeout(function(){ try{ renderPeriods(); }catch(e){} }, 300); }catch(e){ try{ renderGrid(2026,11); }catch(e2){} }
+  }
+  if(saved && saved.birth){ try{ hideInputs(); }catch(e){} }
+  try{ renderGrid(2026,11); }catch(e){}
+  // страховка — если данные есть, но hide не сработал, показать через 200мс
+  setTimeout(tryShowSaved, 200);
 
   // ===== Совместимость =====
   const btnCompat=document.getElementById('btn-compat');
